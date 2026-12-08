@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pajaritos eging · CastHer Lures</title>
+<meta name="description" content="Catálogo de pajaritos CastHer para calamar y sepia, pintados y montados a mano. Filtra por color, talla y efecto y pide por WhatsApp.">
+<meta name="theme-color" content="#060e16">
+<link rel="canonical" href="https://casther.app/pajaritos.html">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="CastHer Lures">
+<meta property="og:title" content="Pajaritos eging · CastHer Lures">
+<meta property="og:description" content="Diseñados para marcar la diferencia. Pintados y montados a mano.">
+<meta property="og:url" content="https://casther.app/pajaritos.html"><meta property="og:image" content="https://casther.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/casther.css">
+<style>
+body{background:var(--light)}
+/* banner */
+.banner{position:relative;overflow:hidden;isolation:isolate;color:#fff;
+  background:radial-gradient(45% 120% at 88% 40%,rgba(255,120,40,.6),transparent 70%),radial-gradient(30% 90% at 70% 100%,rgba(34,195,230,.35),transparent 70%),linear-gradient(100deg,#08131d 0%,#0f2434 60%,#1a3346 100%)}
+.banner .w{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:clamp(150px,18vw,210px)}
+.banner h1{font-size:clamp(2.6rem,6.4vw,4.6rem);font-style:italic;font-weight:800}
+.banner p{margin:8px 0 0;font-size:clamp(1.05rem,1.8vw,1.35rem);font-weight:500;color:#dbe6ee}
+.banner img{width:clamp(110px,16vw,190px);aspect-ratio:1/1;object-fit:cover;border-radius:50%;box-shadow:0 0 0 3px #fff,0 0 60px rgba(255,90,31,.6);transform:rotate(-6deg)}
+@media(max-width:560px){.banner img{display:none}.banner .w{padding-block:28px}}
+.banner .wave{position:absolute;left:0;right:0;bottom:0;height:16px;width:100%}
+
+/* catálogo */
+.cat{color:var(--ink);padding:28px 0 70px}
+.cat .w{display:grid;grid-template-columns:250px 1fr;gap:24px;align-items:start}
+.side{background:var(--card);border-radius:8px;box-shadow:0 2px 10px rgba(14,22,32,.06);overflow:hidden;position:sticky;top:100px}
+.fbtn{width:100%;display:flex;align-items:center;gap:10px;border:0;background:var(--ink);color:#fff;padding:14px 16px;font:700 1.1rem var(--head);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.fbtn svg{width:20px;height:20px}
+.fbtn .n{margin-left:auto;background:var(--orange);border-radius:10px;padding:0 8px;font:700 .8rem/20px "Barlow"}
+.filtros{padding:4px 16px 16px}
+.filtros details{border-bottom:1px solid var(--line);padding:6px 0}
+.filtros summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font:700 1.15rem var(--head);text-transform:uppercase;padding:8px 0}
+.filtros summary::-webkit-details-marker{display:none}
+.filtros summary::after{content:"";width:9px;height:9px;border:solid var(--ink);border-width:2px 2px 0 0;transform:rotate(-45deg);margin-right:4px}
+.filtros details:not([open]) summary::after{transform:rotate(135deg)}
+.filtros label{display:flex;align-items:center;gap:10px;padding:5px 0;cursor:pointer;font-weight:500}
+.filtros input{width:18px;height:18px;accent-color:var(--orange);margin:0}
+.filtros .sw{width:16px;height:16px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.filtros .ct{margin-left:auto;color:var(--mut);font-size:.85rem}
+.limpiar{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:11px;border:0;border-radius:6px;background:var(--light);cursor:pointer;font:700 1rem var(--head);text-transform:uppercase;color:var(--ink)}
+.limpiar:hover{background:#e2e7ec}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:18px}
+.bar .tot{font:800 1.4rem var(--head);text-transform:uppercase;margin-right:auto}
+.bar label{font-weight:600}
+.bar select{font:600 1rem "Barlow";padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);min-height:44px}
+.vista{display:flex;gap:6px}
+.vista button{width:44px;height:44px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.vista button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.vista svg{width:20px;height:20px;fill:currentColor}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;list-style:none;margin:0;padding:0}
+.p{background:var(--card);border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(14,22,32,.07);display:flex;flex-direction:column;transition:box-shadow .2s,transform .2s}
+.p:hover{box-shadow:0 14px 30px -10px rgba(14,22,32,.25);transform:translateY(-2px)}
+.p .ph{position:relative;display:block;width:100%;padding:0;border:0;background:#fff;cursor:zoom-in;aspect-ratio:1/1;overflow:hidden}
+.p .ph img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.p:hover .ph img{transform:scale(1.04)}
+.p .et{position:absolute;left:10px;top:10px;background:var(--cyan);color:#04202a;font:800 .8rem var(--head);text-transform:uppercase;letter-spacing:.05em;padding:4px 10px;border-radius:4px}
+.p .et.nov{background:var(--orange);color:#fff}
+.p .tx{padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.p h3{font-size:1.4rem;font-weight:700}
+.p .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.p .pz{font:800 1.5rem var(--head)}
+.p .btn{width:100%;font-size:1.05rem;padding:12px 14px;min-height:46px}
+.p .btn.off{background:#c7cfd6;box-shadow:none;cursor:default;transform:none}
+.grid.lista{grid-template-columns:1fr}
+.grid.lista .p{flex-direction:row}
+.grid.lista .ph{width:200px;flex:none}
+.grid.lista .tx{padding:18px 22px}
+.grid.lista .desc{display:block}
+.p .desc{display:none;margin:0;color:var(--mut)}
+.vacio{background:#fff;border-radius:8px;padding:40px;text-align:center;color:var(--mut)}
+.aviso-cat{margin-top:22px;font-size:.95rem;color:var(--mut)}
+
+@media(max-width:860px){
+  .cat .w{grid-template-columns:1fr}
+  .side{position:static}
+  .side:not(.open) .filtros{display:none}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  .p h3{font-size:1.2rem}.p .btn{font-size:.95rem;padding:10px}
+  .grid.lista .ph{width:130px}
+}
+@media(min-width:861px){.fbtn{cursor:default}.fbtn .chev{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+  <a class="brand" href="./" aria-label="CastHer Lures, inicio"><img src="img/logo.png" alt="" width="62" height="62"><span class="wm"><b>Cast<span>Her</span></b><small>LURES</small></span></a>
+  <nav class="menu" id="menu" aria-label="Principal">
+    <a href="./">Inicio</a><a href="pajaritos.html" aria-current="page">Pajaritos</a><a href="./#colecciones">Colecciones</a><a href="pajaritos.html?orden=nuevos">Novedades</a><a href="./#nosotros">Nosotros</a><a href="./#contacto">Contacto</a>
+  </nav>
+  <div class="tools">
+    <button type="button" class="tbtn js-carro" aria-label="Ver pedido"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/></svg><span class="badge">0</span></button>
+    <button type="button" class="tbtn burger" aria-label="Menú" aria-controls="menu" aria-expanded="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div></header>
+
+<main>
+<section class="banner"><div class="w">
+  <div><h1>Pajaritos <span class="o">eging</span></h1><p>Diseñados para marcar la diferencia.</p></div>
+  <img src="img/naranja-2.jpg" alt="" width="190" height="190">
+</div>
+<svg class="wave" viewBox="0 0 1440 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8C360 0 720 16 1080 6S1440 8 1440 8v8H0Z" fill="#eef1f4"/></svg>
+</section>
+
+<section class="cat"><div class="w">
+  <aside class="side" id="side">
+    <button type="button" class="fbtn" id="fbtn" aria-controls="filtros" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5Z"/></svg>Filtrar productos<span class="n" id="nf" hidden></span>
+    </button>
+    <form class="filtros" id="filtros" onsubmit="return false"></form>
+  </aside>
+
+  <div>
+    <div class="bar">
+      <span class="tot" id="tot" aria-live="polite"></span>
+      <label for="orden">Ordenar por:</label>
+      <select id="orden"><option value="ventas">Más vendidos</option><option value="nuevos">Novedades</option><option value="pa">Precio: menor a mayor</option><option value="pd">Precio: mayor a menor</option><option value="nombre">Nombre</option></select>
+      <div class="vista" role="group" aria-label="Vista">
+        <button type="button" data-v="grid" aria-pressed="true" aria-label="Cuadrícula"><svg viewBox="0 0 20 20"><path d="M2 2h4v4H2zm6 0h4v4H8zm6 0h4v4h-4zM2 8h4v4H2zm6 0h4v4H8zm6 0h4v4h-4zM2 14h4v4H2zm6 0h4v4H8zm6 0h4v4h-4z"/></svg></button>
+        <button type="button" data-v="lista" aria-pressed="false" aria-label="Lista"><svg viewBox="0 0 20 20"><path d="M2 3h3v3H2zm5 0h11v3H7zM2 8.5h3v3H2zm5 0h11v3H7zM2 14h3v3H2zm5 0h11v3H7z"/></svg></button>
+      </div>
+    </div>
+    <ul class="grid" id="grid"></ul>
+    <p class="aviso-cat">Cada pajarito es único, porque está pintado y montado a mano. El pedido se envía por WhatsApp y ahí te confirmo envío y forma de pago.</p>
+  </div>
+</div></section>
+</main>
+
+<footer class="foot"><div class="w"><span>© 2026 CastHer Lures · Pajaritos hechos a mano</span>
+  <nav class="links" aria-label="Pie"><a href="./">Inicio</a><a href="./#nosotros">Nosotros</a><a href="./#contacto">Contacto</a><a href="https://picadon.casther.app/" rel="noopener">El Picadón</a></nav></div></footer>
+
+<script src="js/casther.js"></script>
+<script>
+// ===== catálogo: filtros, orden y vista, generados a partir de PAJARITOS =====
+const MUESTRA = {Rosa: "#ff2e93", Naranja: "#ff7a1a", Verde: "#2fbf3a", Azul: "#1d7fe0", Morado: "#7b3fe4", Natural: "#a0714f", Rojo: "#e0262b", Amarillo: "#f2cf1d", Blanco: "#f4f4f4"};
+const GRUPOS = [
+  {k: "coleccion", t: "Colección", val: p => [p.coleccion], nom: v => (COLECCIONES.find(c => c.id === v) || {nombre: v}).nombre},
+  {k: "talla", t: "Tamaño", val: p => p.tallas},
+  {k: "color", t: "Color", val: p => [p.color]},
+  {k: "efecto", t: "Efecto", val: p => p.efectos},
+  {k: "stock", t: "Disponibilidad", val: p => [p.stock ? "En stock" : "Próximamente"]}
+];
+const sel = {}; GRUPOS.forEach(g => sel[g.k] = new Set());
+const q = new URLSearchParams(location.search);
+if (q.get("coleccion")) sel.coleccion.add(q.get("coleccion"));
+if (q.get("orden")) $("#orden").value = q.get("orden");
+
+// filtros: solo se muestran los grupos que tienen datos
+const f = $("#filtros");
+f.innerHTML = GRUPOS.map(g => {
+  const vals = [...new Set(PAJARITOS.flatMap(g.val))];
+  if (g.k === "coleccion") COLECCIONES.forEach(c => vals.includes(c.id) || sel.coleccion.has(c.id) && vals.push(c.id));
+  if (!vals.length) return "";
+  return `<details open><summary>${g.t}</summary>${vals.map(v => {
+    const n = PAJARITOS.filter(p => g.val(p).includes(v)).length;
+    return `<label><input type="checkbox" data-g="${g.k}" value="${esc(v)}" ${sel[g.k].has(v) ? "checked" : ""}>${g.k === "color" ? `<span class="sw" style="background:${MUESTRA[v] || "#ccc"}"></span>` : ""}${esc(g.nom ? g.nom(v) : v)}<span class="ct">${n}</span></label>`;
+  }).join("")}</details>`;
+}).join("") + `<button type="button" class="limpiar" id="limpiar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Limpiar filtros</button>`;
+f.onchange = e => { const i = e.target; if (!i.dataset.g) return; i.checked ? sel[i.dataset.g].add(i.value) : sel[i.dataset.g].delete(i.value); pinta(); };
+$("#limpiar").onclick = () => { GRUPOS.forEach(g => sel[g.k].clear()); $$("input", f).forEach(i => i.checked = false); pinta(); };
+$("#orden").onchange = pinta;
+$("#fbtn").onclick = () => { if (matchMedia("(min-width:861px)").matches) return; const on = $("#side").classList.toggle("open"); $("#fbtn").setAttribute("aria-expanded", on); };
+$$(".vista button").forEach(b => b.onclick = () => { $$(".vista button").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#grid").classList.toggle("lista", b.dataset.v === "lista"); });
+
+function pinta() {
+  let l = PAJARITOS.filter(p => GRUPOS.every(g => !sel[g.k].size || g.val(p).some(v => sel[g.k].has(v))));
+  const o = $("#orden").value;
+  l = l.map((p, i) => ({p, i})).sort((a, b) =>
+    o === "pa" ? a.p.precio - b.p.precio : o === "pd" ? b.p.precio - a.p.precio :
+    o === "nombre" ? a.p.nombre.localeCompare(b.p.nombre, "es") : o === "nuevos" ? b.i - a.i : (b.p.ventas || 0) - (a.p.ventas || 0)).map(x => x.p);
+  const nf = GRUPOS.reduce((s, g) => s + sel[g.k].size, 0);
+  $("#nf").hidden = !nf; $("#nf").textContent = nf;
+  $("#tot").textContent = l.length + (l.length === 1 ? " producto" : " productos");
+  $("#grid").innerHTML = l.length ? l.map(p => `<li class="p">
+    <button type="button" class="ph" data-ver="${p.id}" aria-label="Ver fotos de ${esc(p.nombre)}"><img src="${p.fotos[0]}" alt="${esc(p.nombre)}" loading="lazy" width="900" height="1200">
+      ${p.etiqueta ? `<span class="et ${/novedad/i.test(p.etiqueta) ? "nov" : ""}">${esc(p.etiqueta)}</span>` : ""}</button>
+    <div class="tx"><h3>${esc(p.nombre)}</h3><p class="desc">${esc(p.txt)}</p>
+      <div class="row"><div class="chips">${p.tallas.length ? p.tallas.map(t => `<span class="chip">${t}</span>`).join("") : `<span class="chip">${esc(p.color)}</span>`}</div><span class="pz">${euro(p.precio)}</span></div>
+      ${p.stock ? `<button type="button" class="btn sq" data-add="${p.id}">${ICO.carro}Añadir al pedido</button>` : `<span class="btn sq off">Próximamente</span>`}</div></li>`).join("")
+    : `<li class="vacio">No hay pajaritos con estos filtros todavía. <button type="button" class="limpiar" onclick="$('#limpiar').click()">Ver todos</button></li>`;
+}
+$("#grid").onclick = e => {
+  const v = e.target.closest("[data-ver]"), a = e.target.closest("[data-add]");
+  if (v) abreFicha(v.dataset.ver);
+  if (a) { const p = prod(a.dataset.add); p.tallas.length ? abreFicha(p.id) : anade(p.id); }
+};
+pinta();
+</script>
+</body>
+</html>
