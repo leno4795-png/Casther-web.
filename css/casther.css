@@ -1,4 +1,13 @@
 /* ===== CastHer Lures · estilos compartidos ===== */
+/* Tipografías alojadas en la propia web (Barlow y Barlow Condensed, licencia SIL OFL) */
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/barlow-400.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/barlow-500.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/barlow-600.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:700;font-display:swap;src:url(../fonts/barlow-condensed-700-italic.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:800;font-display:swap;src:url(../fonts/barlow-condensed-800-italic.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/barlow-condensed-600.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/barlow-condensed-700.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(../fonts/barlow-condensed-800.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 :root{
   --deep:#060e16; --navy:#0b1722; --navy2:#122333; --line-d:#1f3446;
   --orange:#ff5a1f; --orange2:#ff8a2a; --cyan:#22c3e6;
@@ -125,3 +134,28 @@ img[width][height]{height:auto}
 .drawer .meta{display:grid;gap:6px;font-weight:600;font-size:.92rem}
 .drawer .meta .bar{height:8px;border-radius:4px;background:var(--light);overflow:hidden}
 .drawer .meta i{display:block;height:100%;background:linear-gradient(90deg,var(--orange2),var(--orange));border-radius:4px;transition:width .3s}
+
+/* pie: enlaces legales */
+.foot .legales{flex-basis:100%;justify-content:center;padding-top:16px;border-top:1px solid var(--line-d);font-size:.88rem}
+.foot .legales a{color:var(--mut-d)}
+
+/* páginas legales */
+.legal-hd{background:linear-gradient(100deg,#08131d 0%,#0f2434 60%,#1a3346 100%);color:#fff;padding:clamp(36px,6vw,64px) 0}
+.legal-hd h1{font-size:clamp(2.4rem,6vw,4rem);font-style:italic;font-weight:800}
+.legal-hd p{margin:10px 0 0;color:var(--mut-d)}
+.legal{background:var(--light);color:var(--ink);padding:clamp(32px,5vw,56px) 0 72px}
+.legal .w{width:min(820px,100% - 32px)}
+.legal nav.idx{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.legal nav.idx a{font:600 .95rem var(--head);text-transform:uppercase;letter-spacing:.04em;text-decoration:none;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.legal nav.idx a[aria-current="page"]{background:var(--orange);border-color:var(--orange);color:#fff}
+.legal h2{font-size:1.7rem;margin:34px 0 10px}
+.legal h3{font-size:1.25rem;margin:22px 0 6px}
+.legal p,.legal li{color:#2a3744}
+.legal a{color:#1d5f99}
+.legal dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.legal dt{font-weight:600}
+.legal dd{margin:0}
+.legal .caja{background:#fff;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;padding:16px 20px;margin:16px 0}
+.legal pre{white-space:pre-wrap;font:inherit;background:#fff;border:1px dashed var(--line);border-radius:10px;padding:16px 20px}
+.falta{background:#ffe8a3;color:#5a4300;padding:0 4px;border-radius:3px}
+@media(max-width:560px){.legal dl{grid-template-columns:1fr}.legal dd{margin-bottom:8px}}

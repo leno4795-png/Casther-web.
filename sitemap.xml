@@ -1,2 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://casther.app/</loc></url><url><loc>https://casther.app/pajaritos.html</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://casther.app/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://casther.app/pajaritos.html</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://casther.app/envios-devoluciones.html</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://casther.app/aviso-legal.html</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://casther.app/privacidad.html</loc><lastmod>2026-12-09</lastmod></url>
+</urlset>

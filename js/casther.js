@@ -100,7 +100,7 @@ function montaPedido() {
     <footer><div class="meta"><span></span><div class="bar"><i></i></div></div>
     <div class="lin sub"><span>Subtotal</span><b></b></div><div class="lin env"><span>Envío</span><b></b></div>
     <div class="tot"><span>Total</span><b></b></div>
-    <p class="note">Envío gratis a partir de ${euro(ENVIO_GRATIS_DESDE).replace(",00", "")}. Sin registros ni pagos en la web: el pedido se envía por WhatsApp y te confirmo disponibilidad, gastos de envío y forma de pago.</p>
+    <p class="note">Envío gratis a partir de ${euro(ENVIO_GRATIS_DESDE).replace(",00", "")}. Sin registros ni pagos en la web: el pedido se envía por WhatsApp y te confirmo disponibilidad, gastos de envío y forma de pago. Consulta las <a href="envios-devoluciones.html">condiciones de venta, envío y devolución</a>.</p>
     <a class="btn sq js-enviar" target="_blank" rel="noopener">${ICO.wa}Enviar pedido por WhatsApp</a></footer></div>`;
   document.body.append(d);
   const cierra = () => d.classList.remove("on");
@@ -149,4 +149,20 @@ document.addEventListener("DOMContentLoaded", () => {
   $$(".js-gratis").forEach(e => { e.textContent = "Envío gratis a partir de " + euro(ENVIO_GRATIS_DESDE).replace(",00", ""); });
   $$(".js-ig").forEach(a => { if (INSTAGRAM) { a.href = "https://instagram.com/" + INSTAGRAM; a.hidden = false; a.target = "_blank"; a.rel = "noopener"; } });
   montaPedido();
+  datosGoogle();
 });
+
+// ----- datos para Google (fichas de producto con precio y disponibilidad) -----
+function datosGoogle() {
+  if (!document.body.classList.contains("catalogo")) return;
+  const s = document.createElement("script"); s.type = "application/ld+json";
+  s.textContent = JSON.stringify({"@context": "https://schema.org", "@graph": PAJARITOS.map(p => ({
+    "@type": "Product", "name": "Pajarito CastHer " + p.nombre, "description": p.txt, "sku": p.id, "color": p.color,
+    "brand": {"@type": "Brand", "name": "CastHer Lures"},
+    "image": p.fotos.map(f => new URL(f, location.origin + "/").href),
+    "url": location.origin + "/pajaritos.html",
+    "offers": {"@type": "Offer", "price": p.precio.toFixed(2), "priceCurrency": "EUR",
+      "availability": "https://schema.org/" + (p.stock ? "InStock" : "PreOrder"), "itemCondition": "https://schema.org/NewCondition"}
+  }))});
+  document.head.append(s);
+}
