@@ -2,7 +2,7 @@
 // Aquí se cambia todo lo importante: contacto, colecciones y pajaritos.
 
 const WHATSAPP = "34643648177"; // número con prefijo, sin + ni espacios
-const INSTAGRAM = "";           // usuario sin @. Ejemplo: "casther_lures"
+const INSTAGRAM = "castherlures"; // usuario sin @ (instagram.com/castherlures)
 const ENVIO_GRATIS_DESDE = 50;  // en euros: a partir de este total el envío a España es gratis
 const ENVIO = {                 // gastos de envío por Correos según destino, en euros
   es: {nombre: "España", precio: 4.90, gratis: true},
