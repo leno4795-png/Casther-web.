@@ -3,7 +3,11 @@
 
 const WHATSAPP = "34643648177"; // número con prefijo, sin + ni espacios
 const INSTAGRAM = "";           // usuario sin @. Ejemplo: "casther_lures"
-const ENVIO_GRATIS_DESDE = 50;  // en euros: a partir de este total el envío es gratis
+const ENVIO_GRATIS_DESDE = 50;  // en euros: a partir de este total el envío a España es gratis
+const ENVIO = {                 // gastos de envío por Correos según destino, en euros
+  es: {nombre: "España", precio: 4.90, gratis: true},
+  eu: {nombre: "Resto de Europa", precio: 12.90, gratis: false}
+};
 
 // Colecciones de la portada. "pronto: true" muestra "Próximamente".
 const COLECCIONES = [
@@ -65,11 +69,19 @@ function aviso(t) {
   clearTimeout(tAviso); tAviso = setTimeout(() => el.classList.remove("on"), 2200);
 }
 
+let destino = "es";
+try { const g = localStorage.getItem("casther-destino"); if (ENVIO[g]) destino = g; } catch (e) {}
+const gratisTxt = () => "Envío gratis en España a partir de " + euro(ENVIO_GRATIS_DESDE).replace(",00", "");
+function cuentas() {
+  const sub = pedido.reduce((s, l) => s + prod(l.id).precio * l.n, 0), z = ENVIO[destino];
+  const gratis = z.gratis && sub >= ENVIO_GRATIS_DESDE, env = gratis ? 0 : z.precio;
+  return {sub, z, gratis, env, tot: sub + env};
+}
 function textoPedido() {
   const lin = pedido.map(l => { const p = prod(l.id); return `• ${l.n} x ${p.nombre}${l.talla ? " (" + l.talla + ")" : ""} – ${euro(p.precio * l.n)}`; });
-  const tot = pedido.reduce((s, l) => s + prod(l.id).precio * l.n, 0);
-  const env = tot >= ENVIO_GRATIS_DESDE ? "Envío: gratis" : "+ gastos de envío";
-  return "Hola, quiero hacer este pedido de CastHer Lures:\n" + lin.join("\n") + "\nSubtotal: " + euro(tot) + "\n" + env;
+  const c = cuentas();
+  return "Hola, quiero hacer este pedido de CastHer Lures:\n" + lin.join("\n") + "\nSubtotal: " + euro(c.sub) +
+    "\nEnvío (" + c.z.nombre + "): " + (c.gratis ? "gratis" : euro(c.env)) + "\nTotal: " + euro(c.tot);
 }
 
 function pintaPedido() {
@@ -81,13 +93,16 @@ function pintaPedido() {
   ul.innerHTML = pedido.map((l, i) => { const p = prod(l.id); return `<li><img src="${p.fotos[0]}" alt=""><div><b>${esc(p.nombre)}</b><small>${l.talla ? "Talla " + esc(l.talla) + " · " : ""}${euro(p.precio)}</small></div>
     <div class="qty"><button type="button" data-i="${i}" data-d="-1" aria-label="Quitar uno">−</button><span>${l.n}</span><button type="button" data-i="${i}" data-d="1" aria-label="Añadir uno">+</button></div></li>`; }).join("");
   $(".empty", d).hidden = n > 0; $("footer", d).hidden = n === 0;
-  $(".sub b", d).textContent = euro(tot);
-  const gratis = tot >= ENVIO_GRATIS_DESDE, falta = ENVIO_GRATIS_DESDE - tot;
-  $(".env b", d).textContent = gratis ? "Gratis" : "+ gastos de envío";
-  $(".env", d).classList.toggle("ok", gratis);
-  $(".meta span", d).textContent = gratis ? "¡Tienes envío gratis!" : "Te faltan " + euro(falta) + " para el envío gratis";
-  $(".meta i", d).style.width = Math.min(100, tot / ENVIO_GRATIS_DESDE * 100) + "%";
-  $(".tot b", d).textContent = euro(tot) + (gratis ? "" : " + envío");
+  const c = cuentas();
+  $(".sub b", d).textContent = euro(c.sub);
+  $$("input[name=destino]", d).forEach(r => { r.checked = r.value === destino; });
+  $(".env span", d).textContent = "Envío (" + c.z.nombre + ")";
+  $(".env b", d).textContent = c.gratis ? "Gratis" : euro(c.env);
+  $(".env", d).classList.toggle("ok", c.gratis);
+  $(".meta", d).hidden = !c.z.gratis;
+  $(".meta span", d).textContent = c.gratis ? "¡Tienes envío gratis!" : "Te faltan " + euro(ENVIO_GRATIS_DESDE - c.sub) + " para el envío gratis";
+  $(".meta i", d).style.width = Math.min(100, c.sub / ENVIO_GRATIS_DESDE * 100) + "%";
+  $(".tot b", d).textContent = euro(c.tot);
   $(".js-enviar", d).href = waURL(textoPedido());
 }
 
@@ -98,14 +113,16 @@ function montaPedido() {
     <header><h2 id="pedT">Tu pedido</h2><button type="button" class="tbtn js-cerrar" aria-label="Cerrar">${ICO.x}</button></header>
     <ul class="items"></ul><p class="empty">Aún no has añadido ningún pajarito.</p>
     <footer><div class="meta"><span></span><div class="bar"><i></i></div></div>
+    <fieldset class="dest"><legend>Envío por Correos a</legend>${Object.entries(ENVIO).map(([k, z]) => `<label><input type="radio" name="destino" value="${k}"> ${z.nombre} <small>${euro(z.precio)}</small></label>`).join("")}</fieldset>
     <div class="lin sub"><span>Subtotal</span><b></b></div><div class="lin env"><span>Envío</span><b></b></div>
     <div class="tot"><span>Total</span><b></b></div>
-    <p class="note">Envío gratis a partir de ${euro(ENVIO_GRATIS_DESDE).replace(",00", "")}. Sin registros ni pagos en la web: el pedido se envía por WhatsApp y te confirmo disponibilidad, gastos de envío y forma de pago.</p>
+    <p class="note">${gratisTxt()}. Sin registros ni pagos en la web: el pedido se envía por WhatsApp, te confirmo disponibilidad y lo pagas por Bizum. Consulta las <a href="envios-devoluciones.html">condiciones de venta, envío y devolución</a>.</p>
     <a class="btn sq js-enviar" target="_blank" rel="noopener">${ICO.wa}Enviar pedido por WhatsApp</a></footer></div>`;
   document.body.append(d);
   const cierra = () => d.classList.remove("on");
   $(".bg", d).onclick = cierra; $(".js-cerrar", d).onclick = cierra;
   addEventListener("keydown", e => { if (e.key === "Escape") cierra(); });
+  $$("input[name=destino]", d).forEach(r => r.onchange = () => { destino = r.value; try { localStorage.setItem("casther-destino", destino); } catch (e) {} pintaPedido(); });
   $(".items", d).onclick = e => {
     const b = e.target.closest("button[data-i]"); if (!b) return;
     const l = pedido[+b.dataset.i]; l.n += +b.dataset.d;
@@ -127,7 +144,7 @@ function abreFicha(id) {
     <div class="tx"><span class="chip">${p.stock ? "En stock" : "Próximamente"}</span><h2>${esc(p.nombre)}</h2><p>${esc(p.txt)}</p>
     ${p.tallas.length ? `<div class="chips" role="group" aria-label="Talla">${p.tallas.map((t, i) => `<button type="button" class="chip" data-t="${t}" aria-pressed="${!i}">${t}</button>`).join("")}</div>` : ""}
     <div class="pz">${euro(p.precio)} <small class="envio">+ gastos de envío</small></div>
-    <p class="gratis">Envío gratis a partir de ${euro(ENVIO_GRATIS_DESDE).replace(",00", "")}</p>
+    <p class="gratis">${gratisTxt()}</p>
     ${p.stock ? `<button type="button" class="btn sq js-add">${ICO.carro}Añadir al pedido</button>` : ""}
     <p style="font-size:.9rem">Cada pajarito es único, porque está hecho a mano.</p></div></div>
     <button type="button" class="tbtn x" aria-label="Cerrar">${ICO.x}</button>`;
@@ -146,7 +163,23 @@ document.addEventListener("DOMContentLoaded", () => {
   if (bur) bur.onclick = () => { const on = menu.classList.toggle("open"); bur.setAttribute("aria-expanded", on); };
   $$(".menu a").forEach(a => a.addEventListener("click", () => { menu.classList.remove("open"); bur && bur.setAttribute("aria-expanded", "false"); }));
   $$(".js-wa").forEach(a => { a.href = waURL("Hola, quiero información sobre los pajaritos CastHer"); a.target = "_blank"; a.rel = "noopener"; });
-  $$(".js-gratis").forEach(e => { e.textContent = "Envío gratis a partir de " + euro(ENVIO_GRATIS_DESDE).replace(",00", ""); });
+  $$(".js-gratis").forEach(e => { e.textContent = gratisTxt(); });
   $$(".js-ig").forEach(a => { if (INSTAGRAM) { a.href = "https://instagram.com/" + INSTAGRAM; a.hidden = false; a.target = "_blank"; a.rel = "noopener"; } });
   montaPedido();
+  datosGoogle();
 });
+
+// ----- datos para Google (fichas de producto con precio y disponibilidad) -----
+function datosGoogle() {
+  if (!document.body.classList.contains("catalogo")) return;
+  const s = document.createElement("script"); s.type = "application/ld+json";
+  s.textContent = JSON.stringify({"@context": "https://schema.org", "@graph": PAJARITOS.map(p => ({
+    "@type": "Product", "name": "Pajarito CastHer " + p.nombre, "description": p.txt, "sku": p.id, "color": p.color,
+    "brand": {"@type": "Brand", "name": "CastHer Lures"},
+    "image": p.fotos.map(f => new URL(f, location.origin + "/").href),
+    "url": location.origin + "/pajaritos.html",
+    "offers": {"@type": "Offer", "price": p.precio.toFixed(2), "priceCurrency": "EUR",
+      "availability": "https://schema.org/" + (p.stock ? "InStock" : "PreOrder"), "itemCondition": "https://schema.org/NewCondition"}
+  }))});
+  document.head.append(s);
+}
