@@ -159,3 +159,8 @@ img[width][height]{height:auto}
 .legal pre{white-space:pre-wrap;font:inherit;background:#fff;border:1px dashed var(--line);border-radius:10px;padding:16px 20px}
 .falta{background:#ffe8a3;color:#5a4300;padding:0 4px;border-radius:3px}
 @media(max-width:560px){.legal dl{grid-template-columns:1fr}.legal dd{margin-bottom:8px}}
+.drawer .dest{border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px;margin:0;display:flex;flex-wrap:wrap;gap:6px 18px}
+.drawer .dest legend{font:700 .85rem var(--head);text-transform:uppercase;letter-spacing:.05em;color:var(--mut);padding:0 4px}
+.drawer .dest label{display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer}
+.drawer .dest input{accent-color:var(--orange);width:18px;height:18px}
+.drawer .dest small{color:var(--mut);font-weight:500}
