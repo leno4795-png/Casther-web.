@@ -68,7 +68,7 @@ body{background:var(--light)}
 .p .tx{padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
 .p h3{font-size:1.4rem;font-weight:700}
 .p .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
-.p .pz{font:800 1.5rem var(--head)}
+.p .pz{font:800 1.5rem var(--head);text-align:right}
 .p .btn{width:100%;font-size:1.05rem;padding:12px 14px;min-height:46px}
 .p .btn.off{background:#c7cfd6;box-shadow:none;cursor:default;transform:none}
 .grid.lista{grid-template-columns:1fr}
@@ -92,6 +92,7 @@ body{background:var(--light)}
 </style>
 </head>
 <body>
+<p class="aviso-top js-gratis">Envío gratis a partir de 50 €</p>
 <header class="top"><div class="w">
   <a class="brand" href="./" aria-label="CastHer Lures, inicio"><img src="img/logo.png" alt="" width="62" height="62"><span class="wm"><b>Cast<span>Her</span></b><small>LURES</small></span></a>
   <nav class="menu" id="menu" aria-label="Principal">
@@ -130,7 +131,7 @@ body{background:var(--light)}
       </div>
     </div>
     <ul class="grid" id="grid"></ul>
-    <p class="aviso-cat">Cada pajarito es único, porque está pintado y montado a mano. El pedido se envía por WhatsApp y ahí te confirmo envío y forma de pago.</p>
+    <p class="aviso-cat">Cada pajarito es único, porque está pintado y montado a mano. Precios sin gastos de envío. <span class="js-gratis">Envío gratis a partir de 50 €</span>. El pedido se envía por WhatsApp y ahí te confirmo envío y forma de pago.</p>
   </div>
 </div></section>
 </main>
@@ -184,7 +185,7 @@ function pinta() {
     <button type="button" class="ph" data-ver="${p.id}" aria-label="Ver fotos de ${esc(p.nombre)}"><img src="${p.fotos[0]}" alt="${esc(p.nombre)}" loading="lazy" width="900" height="1200">
       ${p.etiqueta ? `<span class="et ${/novedad/i.test(p.etiqueta) ? "nov" : ""}">${esc(p.etiqueta)}</span>` : ""}</button>
     <div class="tx"><h3>${esc(p.nombre)}</h3><p class="desc">${esc(p.txt)}</p>
-      <div class="row"><div class="chips">${p.tallas.length ? p.tallas.map(t => `<span class="chip">${t}</span>`).join("") : `<span class="chip">${esc(p.color)}</span>`}</div><span class="pz">${euro(p.precio)}</span></div>
+      <div class="row"><div class="chips">${p.tallas.length ? p.tallas.map(t => `<span class="chip">${t}</span>`).join("") : `<span class="chip">${esc(p.color)}</span>`}</div><span class="pz">${euro(p.precio)}<small class="envio">+ gastos de envío</small></span></div>
       ${p.stock ? `<button type="button" class="btn sq" data-add="${p.id}">${ICO.carro}Añadir al pedido</button>` : `<span class="btn sq off">Próximamente</span>`}</div></li>`).join("")
     : `<li class="vacio">No hay pajaritos con estos filtros todavía. <button type="button" class="limpiar" onclick="$('#limpiar').click()">Ver todos</button></li>`;
 }

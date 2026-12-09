@@ -113,3 +113,15 @@ img[width][height]{height:auto}
 .brand img{aspect-ratio:1/1}
 .ficha .tx>.chip{align-self:flex-start}
 @media(max-width:480px){.p .btn svg{display:none}}
+
+/* envío */
+.aviso-top{margin:0;background:var(--orange);color:#fff;text-align:center;font:700 .95rem/1 var(--head);text-transform:uppercase;letter-spacing:.08em;padding:9px 12px}
+.envio{display:block;font:500 .8rem/1.2 "Barlow";color:var(--mut);text-transform:none;letter-spacing:0}
+.ficha .pz .envio{display:inline;font-size:1rem}
+.ficha .gratis{font-weight:600;color:#1a7f37!important}
+.drawer .lin{display:flex;justify-content:space-between;color:var(--mut);font-weight:500}
+.drawer .lin b{color:var(--ink)}
+.drawer .env.ok b{color:#1a7f37}
+.drawer .meta{display:grid;gap:6px;font-weight:600;font-size:.92rem}
+.drawer .meta .bar{height:8px;border-radius:4px;background:var(--light);overflow:hidden}
+.drawer .meta i{display:block;height:100%;background:linear-gradient(90deg,var(--orange2),var(--orange));border-radius:4px;transition:width .3s}
