@@ -220,7 +220,7 @@ function steal(s,p,v){
 function newGame(pls,target){
  const b=newBoard();
  const deck=shuffle([...Array(14).fill('esc'),...Array(5).fill('rel'),'ing','ing','car','car','emb','emb']);
- return {phase:'setup',target,players:pls.map((p,i)=>({tok:p.tok,name:p.name,col:i,on:p.on,res:{h:0,m:0,c:0,g:0,e:0},dev:[],esc:0})),
+ return {phase:'setup',target,players:pls.map((p,i)=>({tok:p.tok,name:p.name,col:i,on:p.on,bot:p.bot?1:0,res:{h:0,m:0,c:0,g:0,e:0},dev:[],esc:0})),
   hexes:b.hexes,nums:b.nums,ports:b.ports,robber:b.robber,bld:{},rd:{},bank:{h:19,m:19,c:19,g:19,e:19},deck,
   turn:0,turnNo:0,setup:{i:0,need:'base',last:-1},sub:null,dice:null,rollId:0,rolled:false,discard:null,victims:null,offer:null,devUsed:false,free:0,longest:-1,army:-1,lens:pls.map(()=>0),log:['¡Empieza la colocación! Cada uno pone una base y una ruta.'],winner:-1,stolen:null};
 }
@@ -290,7 +290,7 @@ function act(s,p,a){
   if(i<0)return P.dev.some(d=>d.t===a.d)?'No puedes jugar una carta comprada en este turno':'No tienes esa carta';
   if(a.d==='car'&&(!R.includes(a.r1)||!R.includes(a.r2)||s.bank[a.r1]<(a.r1===a.r2?2:1)||s.bank[a.r2]<1))return'La reserva no tiene esos recursos';
   if(a.d==='emb'&&!R.includes(a.r))return'Elige un recurso';
-  if(a.d==='ing'&&count(s,p).road>=15)return'No te quedan rutas';
+  if(a.d==='ing'&&(count(s,p).road>=15||!EG.some((_,e)=>canRoad(s,p,e))))return'No hay sitio para más rutas';
   P.dev.splice(i,1);s.devUsed=true;log(s,`${P.name} juega ${DN[a.d]}`);
   if(a.d==='esc'){P.esc++;if(P.esc>=3&&(s.army<0||(s.army!==p&&P.esc>s.players[s.army].esc))){s.army=p;log(s,`${P.name} consigue la Mayor flota`)}s.sub='robber'}
   if(a.d==='ing'){s.free=Math.min(2,15-count(s,p).road);s.sub='roads2'}
@@ -327,6 +327,60 @@ function act(s,p,a){
  }
  if(s.phase==='play'&&vp(s,s.turn,true)>=s.target){s.phase='end';s.winner=s.turn;log(s,`¡${s.players[s.turn].name} gana!`)}
  return null;
+}
+
+/* ---------- bots (los mueve el anfitrión) ---------- */
+const pip=n=>n?6-Math.abs(7-n):0;
+const freeSpot=(s,v)=>!s.bld[v]&&VX[v].nb.every(n=>!s.bld[n]);
+function vVal(s,v){let t=0;const rs=new Set();VX[v].hx.forEach(h=>{if(s.hexes[h]!=='x'&&h!==s.robber){t+=pip(s.nums[h]);rs.add(s.hexes[h])}});if(s.ports.some(pt=>EG[pt.e].a===v||EG[pt.e].b===v))t+=1;return t+rs.size*.6+Math.random()*.3}
+const best=(l,f)=>{let b=null,bv=-1e9;l.forEach(x=>{const v=f(x);if(v>bv){bv=v;b=x}});return b};
+function bestRoad(s,p,from){
+ const l=EG.map((_,e)=>e).filter(e=>canRoad(s,p,e,from));if(!l.length)return null;
+ return best(l,e=>Math.max(...[EG[e].a,EG[e].b].map(v=>s.bld[v]?-1:freeSpot(s,v)?vVal(s,v):Math.max(0,...VX[v].nb.filter(n=>freeSpot(s,n)).map(n=>vVal(s,n)*.6)))));
+}
+function botMove(s,p){
+ const P=s.players[p];
+ if(s.discard&&s.discard[p]){let k=s.discard[p];const c={},r={...P.res};while(k-->0){const m=R.reduce((a,b)=>r[b]>r[a]?b:a);r[m]--;c[m]=(c[m]||0)+1}return{t:'discard',c}}
+ if(s.offer&&s.offer.from!==p&&!s.offer.no.includes(p)){const o=s.offer,ok=has(P,o.get)&&tot(o.give)>=tot(o.get)&&R.every(r=>!o.get[r]||P.res[r]-o.get[r]>=1);return ok?{t:'accept',id:o.id}:{t:'reject',id:o.id}}
+ if(s.turn!==p)return null;
+ if(s.phase==='setup'){
+  if(s.setup.need==='base')return{t:'setBase',v:best(VX.map((_,v)=>v).filter(v=>canBase(s,p,v,true)),v=>vVal(s,v))};
+  return{t:'setRoad',e:bestRoad(s,p,s.setup.last)};
+ }
+ if(s.phase!=='play')return null;
+ const c=count(s,p),play=d=>!s.devUsed&&P.dev.some(x=>x.t===d&&x.n<s.turnNo);
+ if(s.sub==='roll')return play('esc')&&hexV[s.robber].some(v=>s.bld[v]&&s.bld[v].p===p)?{t:'play',d:'esc'}:{t:'roll'};
+ if(s.sub==='robber'){const lead=s.players.map((_,i)=>vp(s,i,false));return{t:'robber',h:best(HX.map((_,h)=>h).filter(h=>h!==s.robber),h=>hexV[h].some(v=>s.bld[v]&&s.bld[v].p===p)?-99:hexV[h].reduce((a,v)=>{const B=s.bld[v];return a+(B&&B.p!==p?(B.c?2:1)*(1+lead[B.p]*.1):0)},0)*pip(s.nums[h])+Math.random()*.1)}}
+ if(s.sub==='steal')return{t:'steal',v:best(s.victims,v=>tot(s.players[v].res)+(vp(s,v,false)*.1))};
+ if(s.sub==='roads2'){const e=bestRoad(s,p);return e==null?null:{t:'free',e}}
+ if(s.sub!=='main')return null;
+ const spot=VX.map((_,v)=>v).filter(v=>canBase(s,p,v,false));
+ if(play('car')){const need=R.filter(r=>P.res[r]<(COST.city[r]||0)||P.res[r]<(COST.base[r]||0));const r1=need[0]||'c',r2=need[1]||need[0]||'g';if(s.bank[r1]>=(r1===r2?2:1)&&s.bank[r2]>=1)return{t:'play',d:'car',r1,r2}}
+ if(play('emb')){const r=best(R,r=>s.players.reduce((a,Q,i)=>a+(i===p?0:Q.res[r]),0));if(s.players.some((Q,i)=>i!==p&&Q.res[r]>=2))return{t:'play',d:'emb',r}}
+ if(play('esc')&&(hexV[s.robber].some(v=>s.bld[v]&&s.bld[v].p===p)||P.esc>=2))return{t:'play',d:'esc'};
+ if(play('ing')&&!spot.length&&c.road<14&&EG.some((_,e)=>canRoad(s,p,e)))return{t:'play',d:'ing'};
+ if(has(P,COST.city)&&c.city<4&&c.base>0)return{t:'city',v:best(Object.keys(s.bld).map(Number).filter(v=>canCity(s,p,v)),v=>vVal(s,v))};
+ if(has(P,COST.base)&&c.base<5&&spot.length)return{t:'base',v:best(spot,v=>vVal(s,v))};
+ if(has(P,COST.road)&&c.road<15&&!spot.length&&c.base<5){const e=bestRoad(s,p);if(e!=null)return{t:'road',e}}
+ if(has(P,COST.dev)&&s.deck.length&&(c.base>=5||!has(P,{...COST.base})))return{t:'buy'};
+ for(const k of ['city','base','dev','road']){
+  if(k==='base'&&(c.base>=5||!spot.length))continue;if(k==='city'&&(c.city>=4||!c.base))continue;if(k==='dev'&&!s.deck.length)continue;if(k==='road'&&(spot.length||c.road>=15))continue;
+  const C=COST[k],miss=R.filter(r=>P.res[r]<(C[r]||0));
+  if(miss.length!==1||P.res[miss[0]]+1<(C[miss[0]]||0)||s.bank[miss[0]]<1)continue;
+  const g=R.find(r=>r!==miss[0]&&P.res[r]-(C[r]||0)>=ratio(s,p,r));if(g)return{t:'bank',g,w:miss[0]};
+ }
+ if(tot(P.res)>7){const g=best(R.filter(r=>P.res[r]>=ratio(s,p,r)),r=>P.res[r]-ratio(s,p,r)),w=best(R.filter(r=>r!==g&&s.bank[r]>0),r=>-P.res[r]);if(g&&w)return{t:'bank',g,w}}
+ return{t:'end'};
+}
+let botT=0;
+function botTick(){
+ clearTimeout(botT);if(!IS_HOST||!S||S.phase==='lobby'||S.phase==='end'||!S.players.some(p=>p.bot))return;
+ botT=setTimeout(()=>{
+  for(let i=0;i<S.players.length;i++){if(!S.players[i].bot)continue;const a=botMove(S,i);if(!a)continue;
+   let r=act(S,i,a);
+   if(r&&S.turn===i){console.warn('bot',a,r);if(S.sub==='main')r=act(S,i,{t:'end'});else if(S.sub==='roads2'){S.free=0;S.sub='main';r=null}}
+   publish();return}
+ },qs.has('fast')?20:850);
 }
 
 /* ---------- red ---------- */
@@ -376,9 +430,9 @@ function drop(c){
  if(S.phase==='lobby')S.players.splice(i,1);else S.players[i].on=0;publish();
 }
 function publish(){
- S.players.forEach(p=>{if(p.tok!==TOK)p.on=conns[p.tok]&&conns[p.tok].open?1:0});
+ S.players.forEach(p=>{if(p.tok!==TOK&&!p.bot)p.on=conns[p.tok]&&conns[p.tok].open?1:0});
  for(const k in conns){const c=conns[k];if(c.open)try{c.send({t:'state',s:S})}catch(e){}}
- ls.set('orbita-host',{code:CODE,s:S});ME=S.players.findIndex(p=>p.tok===TOK);render();
+ ls.set('orbita-host',{code:CODE,s:S});ME=S.players.findIndex(p=>p.tok===TOK);render();botTick();
 }
 function clientOpen(){
  if(fatal)return;
@@ -546,7 +600,7 @@ function renderHome(){
  if(h&&h.s&&h.s.phase!=='end'&&h.s.phase!=='lobby')x+=`<button class="pri" id="bResH">Continuar mi partida ${esc(h.code)}</button>`;
  if(j&&j.code)x+=`<button class="pri" id="bResJ">Volver a la partida ${esc(j.code)}</button>`;
  $('resumeBox').innerHTML=x;$('resumeBox').style.display=x?'grid':'none';$('resumeBox').style.gap='10px';
- if($('bResH'))$('bResH').onclick=()=>{myName=h.s.players.find(p=>p.tok===TOK)?.name||'Anfitrión';IS_HOST=true;CODE=h.code;S=h.s;ME=S.players.findIndex(p=>p.tok===TOK);S.players.forEach(p=>{if(p.tok!==TOK)p.on=0});hostOpen(false);wake();render()};
+ if($('bResH'))$('bResH').onclick=()=>{myName=h.s.players.find(p=>p.tok===TOK)?.name||'Anfitrión';IS_HOST=true;CODE=h.code;S=h.s;ME=S.players.findIndex(p=>p.tok===TOK);S.players.forEach(p=>{if(p.tok!==TOK&&!p.bot)p.on=0});hostOpen(false);wake();render();botTick()};
  if($('bResJ'))$('bResJ').onclick=()=>{myName=($('nm').value.trim()||ls.get('orbita-name')||'Jugador').slice(0,14);IS_HOST=false;CODE=j.code;net='Conectando…';render();clientOpen();wake()};
 }
 function renderLobby(){
@@ -555,13 +609,15 @@ function renderLobby(){
  $('lobby').innerHTML=`<div class="hero"><h1 style="font-size:40px">Órbita</h1></div>
  <div class="card"><div class="small" style="text-align:center">Código de la partida</div><div class="code">${esc(CODE)}</div>
  ${host?`<div class="row"><a href="https://wa.me/?text=${encodeURIComponent('¡Juega a Órbita conmigo! Entra aquí: '+url)}" target="_blank" rel="noopener" style="flex:1"><button class="pri" style="width:100%">Invitar por WhatsApp</button></a><button id="bCopy">Copiar enlace</button></div><div class="small">Tus amigos entran con el enlace o escribiendo el código.</div>`:'<div class="small" style="text-align:center">Esperando a que el anfitrión empiece la partida…</div>'}</div>
- <div class="card"><h2>Jugadores (${s.players.length}/4)</h2><div class="plist">${s.players.map((p,i)=>`<div class="pl"><span class="dot" style="background:${COLS[i]}"></span><b style="flex:1">${esc(p.name)}</b>${i===0?'<span class="small">anfitrión</span>':''}${p.tok===TOK?'<span class="small">tú</span>':''}</div>`).join('')}</div>
+ <div class="card"><h2>Jugadores (${s.players.length}/4)</h2><div class="plist">${s.players.map((p,i)=>`<div class="pl"><span class="dot" style="background:${COLS[i]}"></span><b style="flex:1">${esc(p.name)}</b>${i===0?'<span class="small">anfitrión</span>':''}${p.tok===TOK?'<span class="small">tú</span>':''}${p.bot?`<span class="small">bot</span>${host?`<button data-rm="${i}" aria-label="Quitar bot" style="min-height:36px;padding:0 12px">Quitar</button>`:''}`:''}</div>`).join('')}</div>
+ ${host&&s.players.length<4?'<button id="bBot">Añadir un bot</button><div class="small">Los bots juegan solos. Sirven para completar la mesa o para jugar tú solo contra ellos.</div>':''}
  ${host?`<label class="small" for="tg">Puntos para ganar</label><select id="tg">${[8,10,12].map(v=>`<option ${v===s.target?'selected':''}>${v}</option>`).join('')}</select>
  <button class="pri" id="bStart" ${s.players.length<2?'disabled':''}>${s.players.length<2?'Hacen falta 2 jugadores':'Empezar partida'}</button>`:`<div class="small">Se gana con ${s.target} puntos.</div>`}
  <button id="bLeave">Salir</button></div>`;
  if(host){$('bCopy').onclick=()=>{navigator.clipboard.writeText(url).then(()=>toast('Enlace copiado'),()=>toast(url))};
+  function pn0(){const bb=$('bBot');if(bb)bb.onclick=()=>{const used=s.players.map(p=>p.name);const nm=['Bot Vega','Bot Nova','Bot Lira','Bot Orión'].find(n=>!used.includes(n));s.players.push({tok:'bot-'+Math.random().toString(36).slice(2),name:nm,on:1,bot:1});publish()};document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{s.players.splice(+b.dataset.rm,1);publish()})}
   $('tg').onchange=e=>{s.target=+e.target.value;publish()};
-  $('bStart').onclick=()=>{const pl=shuffle([...s.players]);S=newGame(pl,s.target);S.code=CODE;wake();publish()}}
+  pn0();$('bStart').onclick=()=>{const pl=shuffle([...s.players]);S=newGame(pl,s.target);S.code=CODE;wake();publish()}}
  $('bLeave').onclick=leave;
 }
 function leave(){ls.del('orbita-join');if(IS_HOST&&S&&S.phase==='lobby')ls.del('orbita-host');try{peer&&peer.destroy()}catch(e){}location.href=location.pathname}
@@ -613,7 +669,7 @@ function renderSheet(){
  pn.innerHTML=x.join('');sh.hidden=false;
  const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
  on('sClose',closeSheet);on('mRules',()=>openSheet('rules'));on('mLog',()=>openSheet('log'));on('mLeave',leave);on('eLeave',leave);
- on('eAgain',()=>{const pl=S.players.map(p=>({tok:p.tok,name:p.name,on:p.on}));pl.push(pl.shift());S=newGame(pl,S.target);S.code=CODE;ui.endSeen=0;closeSheet();publish()});
+ on('eAgain',()=>{const pl=S.players.map(p=>({tok:p.tok,name:p.name,on:p.on,bot:p.bot}));pl.push(pl.shift());S=newGame(pl,S.target);S.code=CODE;ui.endSeen=0;closeSheet();publish()});
  pn.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const t=b.dataset.b;closeSheet();if(t==='dev')send({t:'buy'});else{ui.mode=t;render()}});
  pn.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{ui.bg=b.dataset.bg;renderSheet()});
  pn.querySelectorAll('[data-bw]').forEach(b=>b.onclick=()=>{ui.bw=b.dataset.bw;renderSheet()});
