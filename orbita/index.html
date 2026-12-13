@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Órbita</title>
+<meta name="claude:search" content="Órbita es un juego de mesa online para 2 a 4 jugadores, cada uno desde su móvil. Colonizas planetas en un tablero de hexágonos, tiras dados, recoges recursos, comercias y construyes bases, estaciones y rutas hasta llegar a los puntos de victoria. Juego de estrategia y comercio de estilo espacial, con tablero de colores planos sobre fondo oscuro.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14112a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14112a;--pan:#221d3d;--pan2:#2e2852;--ink:#f3efff;--mut:#a9a2c9;--acc:#ff7a59;--ok:#5ee0c8;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
+ background-image:radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 72% 9%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 40% 66%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 88% 52%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 22% 84%,#fff5 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60% 34%,#fff4 50%,transparent 51%);background-attachment:fixed}
+h1,h2,h3,.num{font-family:"Chakra Petch",Figtree,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--pan2);cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+button.pri{background:var(--acc);color:#1b0e08;font-weight:800}
+button:disabled{opacity:.4;cursor:default}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:#0f0c22;border:2px solid var(--pan2);border-radius:12px;min-height:48px;padding:0 14px;width:100%}
+.scr{display:none}.scr.on{display:flex}
+/* portada */
+#home,#lobby{min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;gap:20px}
+.logo{width:min(300px,70vw)}
+.hero h1{font-size:clamp(44px,12vw,64px);letter-spacing:.02em;text-align:center}
+.hero p{color:var(--mut);text-align:center;margin:8px 0 0;max-width:34ch}
+.card{background:var(--pan);border-radius:20px;padding:18px;width:min(420px,100%);display:grid;gap:12px}
+.card h2{font-size:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.code{font-family:"Chakra Petch";font-size:56px;letter-spacing:.18em;text-align:center;color:var(--acc)}
+.small{font-size:14px;color:var(--mut)}
+.plist{display:grid;gap:8px}
+.pl{display:flex;align-items:center;gap:10px;background:#0f0c22;border-radius:12px;padding:10px 12px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #0008}
+/* juego */
+#game{height:100dvh;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#top{display:flex;gap:6px;padding:8px 8px 4px;align-items:stretch}
+#chips{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
+.chip{flex:1 0 auto;min-width:76px;background:var(--pan);border-radius:12px;padding:5px 8px;border:2px solid transparent;font-size:13px;line-height:1.25}
+.chip.act{border-color:var(--acc)}
+.chip.off{opacity:.5}
+.chip b{display:flex;align-items:center;gap:5px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.chip .st{color:var(--mut);white-space:nowrap}
+.chip .vp{color:var(--ink);font-weight:800}
+.badge{display:inline-block;font-size:11px;background:var(--ok);color:#062;border-radius:6px;padding:0 5px;margin-left:3px;font-weight:800}
+#menuB{min-width:44px;padding:0;background:var(--pan);font-size:22px}
+#bw{flex:1;position:relative;min-height:0}
+#board{width:100%;height:100%;display:block;touch-action:manipulation}
+#dice{position:absolute;right:10px;top:6px;display:flex;gap:6px}
+.die{width:38px;height:38px;border-radius:9px;background:#fdf7ea;color:#1b1530;display:grid;place-items:center;font:700 22px "Chakra Petch";box-shadow:0 3px 0 #0006}
+.die.shake{animation:sh .5s}
+@keyframes sh{0%{transform:rotate(0) scale(.6)}40%{transform:rotate(25deg) scale(1.15)}70%{transform:rotate(-12deg)}100%{transform:none}}
+#bottom{background:var(--pan);border-radius:20px 20px 0 0;padding:10px 10px 12px;display:grid;gap:8px}
+#status{font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#status span{color:var(--mut);font-weight:400;font-size:13px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hand{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.res{border-radius:10px;padding:4px 2px;display:grid;justify-items:center;color:#1b1530;font-weight:800;font-size:17px;line-height:1.1}
+.res small{font-size:10px;font-weight:600;opacity:.8}
+.res svg{width:22px;height:22px}
+.res.dev{background:var(--pan2);color:var(--ink)}
+#acts{display:flex;gap:8px;flex-wrap:wrap}#acts button{flex:1 1 40%}
+.offer{background:#0f0c22;border:2px solid var(--ok);border-radius:14px;padding:10px;display:grid;gap:8px}
+/* panel */
+#sheet{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+#sheet[hidden]{display:none}
+#panel{background:var(--pan);width:min(560px,100%);max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:14px}
+#panel h2{font-size:24px}
+#panel h3{font-size:16px;color:var(--mut);font-family:Figtree;font-weight:800}
+.opt{display:flex;align-items:center;gap:12px;background:#0f0c22;border-radius:14px;padding:10px 12px;text-align:left;width:100%;min-height:60px}
+.opt .t{flex:1;display:grid}
+.cost{display:flex;gap:3px;flex-wrap:wrap}
+.mini{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px}
+.mini svg{width:16px;height:16px}
+.rgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rb{display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:12px;color:#1b1530;font-weight:800;border:3px solid transparent;min-height:60px}
+.rb.sel{border-color:#fff;box-shadow:0 0 0 2px var(--bg)}
+.rb svg{width:22px;height:22px}
+.rb small{font-size:11px;font-weight:700}
+.step{display:grid;justify-items:center;gap:4px}
+.step .rb{width:100%}
+.step .pm{display:flex;gap:4px;width:100%}.step .pm button{flex:1;padding:0;min-height:40px;font-size:20px}
+.rules p,.rules li{color:#ddd8f3;font-size:15px}
+.rules ul{padding-left:20px;margin:0}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#fdf7ea;color:#1b1530;padding:10px 16px;border-radius:12px;font-weight:700;z-index:9;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+#net{position:fixed;left:0;right:0;top:0;background:var(--acc);color:#1b0e08;text-align:center;font-weight:800;padding:6px;z-index:8;font-size:14px}
+#net[hidden]{display:none}
+.pulse{animation:pu 1.2s infinite}
+@keyframes pu{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.pulse,.die.shake{animation:none}}
+.log{display:grid;gap:6px;font-size:14px;color:#ddd8f3}
+</style>
+</head>
+<body>
+<div id="net" hidden></div>
+
+<section id="home" class="scr on">
+ <svg class="logo" viewBox="0 0 300 120" aria-hidden="true">
+  <ellipse cx="150" cy="64" rx="138" ry="26" fill="none" stroke="#ff7a59" stroke-width="5" transform="rotate(-8 150 64)"/>
+  <g transform="translate(150 60)">
+   <polygon points="0,-46 40,-23 40,23 0,46 -40,23 -40,-23" fill="#7fd36b"/>
+   <polygon points="0,-46 40,-23 0,0 -40,-23" fill="#a8e6f5"/>
+   <polygon points="0,0 40,-23 40,23 0,46" fill="#e57ad6"/>
+   <polygon points="0,0 0,46 -40,23 -40,-23" fill="#f5b942"/>
+  </g>
+  <path d="M14 76 Q150 120 286 52" fill="none" stroke="#ff7a59" stroke-width="5" transform="rotate(-8 150 64)"/>
+ </svg>
+ <div class="hero"><h1>Órbita</h1><p>Coloniza planetas, comercia con tus amigos y llega antes que nadie a los puntos de victoria. De 2 a 4 jugadores, cada uno en su móvil.</p></div>
+ <div class="card">
+  <label class="small" for="nm">Tu nombre</label>
+  <input id="nm" maxlength="14" placeholder="Por ejemplo, Oscar" autocomplete="nickname">
+  <div id="resumeBox"></div>
+  <button class="pri" id="bCreate">Crear partida nueva</button>
+  <div class="row"><input id="cd" maxlength="4" placeholder="Código" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.2em;flex:1.2"><button id="bJoin">Unirme</button></div>
+  <button id="bRules0">Cómo se juega</button>
+ </div>
+</section>
+
+<section id="lobby" class="scr"></section>
+
+<section id="game" class="scr">
+ <div id="top"><div id="chips"></div><button id="menuB" aria-label="Menú">≡</button></div>
+ <div id="bw"><svg id="board"></svg><div id="dice"></div></div>
+ <div id="bottom">
+  <div id="status"></div>
+  <div id="offerBox"></div>
+  <div id="hand"></div>
+  <div id="acts"></div>
+ </div>
+</section>
+
+<div id="sheet" hidden><div id="panel"></div></div>
+<div id="toast"></div>
+
+<script src="peerjs.min.js"></script>
+<script>
+{
+/* ---------- datos del juego ---------- */
+const R=['h','m','c','g','e'];
+const RN={h:'Hielo',m:'Metal',c:'Cristal',g:'Gas',e:'Esporas',x:'Vacío'};
+const RC={h:'#a8e6f5',m:'#a3abbd',c:'#e57ad6',g:'#f5b942',e:'#7fd36b',x:'#4a3f63'};
+const COST={road:{m:1,h:1},base:{m:1,h:1,g:1,e:1},city:{g:2,c:3},dev:{c:1,g:1,e:1}};
+const BN={road:'Ruta',base:'Base',city:'Estación',dev:'Carta de tecnología'};
+const BD={road:'Une tus bases. 15 como máximo.',base:'1 punto. Produce 1 recurso. 5 como máximo.',city:'Mejora una base: 2 puntos y produce 2. 4 como máximo.',dev:'Una carta al azar del mazo.'};
+const DN={esc:'Escolta',rel:'Reliquia',ing:'Ingenieros',car:'Cargamento',emb:'Embargo'};
+const DD={esc:'Mueve el pirata y roba una carta. Con 3 o más tienes la Mayor flota (2 puntos).',rel:'1 punto de victoria. Se suma solo.',ing:'Construye 2 rutas gratis.',car:'Coge 2 recursos que quieras de la reserva.',emb:'Elige un recurso: todos te dan todas sus cartas de ese recurso.'};
+const COLS=['#ff5a5f','#3fa7ff','#ffd23f','#f4f4f4'];
+const LET='ABCDEFGHJKLMNPQRSTUVWXYZ';
+
+/* ---------- geometría del tablero ---------- */
+const SZ=60,SQ=Math.sqrt(3);
+const HX=[];for(let r=-2;r<=2;r++)for(let q=-2;q<=2;q++)if(Math.abs(q+r)<=2)HX.push({q,r,x:SZ*SQ*(q+r/2),y:SZ*1.5*r});
+const VX=[],VK={},EG=[],EK={};
+const hexV=HX.map(h=>{const ids=[];for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30),x=h.x+SZ*Math.cos(a),y=h.y+SZ*Math.sin(a),k=Math.round(x*10)+','+Math.round(y*10);if(!(k in VK)){VK[k]=VX.length;VX.push({x,y,hx:[],nb:[],ed:[]})}ids.push(VK[k])}return ids});
+hexV.forEach((ids,h)=>{ids.forEach(v=>VX[v].hx.push(h));for(let i=0;i<6;i++){const a=ids[i],b=ids[(i+1)%6],k=Math.min(a,b)+'-'+Math.max(a,b);if(!(k in EK)){EK[k]=EG.length;EG.push({a,b,hx:[]})}EG[EK[k]].hx.push(h)}});
+EG.forEach((e,i)=>{VX[e.a].nb.push(e.b);VX[e.b].nb.push(e.a);VX[e.a].ed.push(i);VX[e.b].ed.push(i)});
+const PER=EG.map((e,i)=>i).filter(i=>EG[i].hx.length===1).sort((i,j)=>{const f=k=>{const e=EG[k];return Math.atan2((VX[e.a].y+VX[e.b].y)/2,(VX[e.a].x+VX[e.b].x)/2)};return f(i)-f(j)});
+const PORTI=[0,3,7,10,13,17,20,23,27];
+const other=(e,v)=>EG[e].a===v?EG[e].b:EG[e].a;
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function newBoard(){
+ for(;;){
+  const hexes=shuffle('mmmmhhhcccggggeeeex'.split(''));
+  const ns=shuffle([2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12]);let k=0;
+  const nums=hexes.map(r=>r==='x'?0:ns[k++]);
+  const hot=n=>n===6||n===8;
+  if(EG.some(e=>e.hx.length===2&&hot(nums[e.hx[0]])&&hot(nums[e.hx[1]])))continue;
+  const types=shuffle(['any','any','any','any','h','m','c','g','e']);
+  return {hexes,nums,ports:PORTI.map((p,i)=>({e:PER[p],t:types[i]})),robber:hexes.indexOf('x')};
+ }
+}
+
+/* ---------- reglas (las ejecuta el anfitrión) ---------- */
+const tot=o=>R.reduce((a,r)=>a+(o[r]||0),0);
+const has=(P,c)=>R.every(r=>(P.res[r]||0)>=(c[r]||0));
+const isV=v=>Number.isInteger(v)&&v>=0&&v<VX.length,isE=e=>Number.isInteger(e)&&e>=0&&e<EG.length,isH=h=>Number.isInteger(h)&&h>=0&&h<HX.length;
+const count=(s,p)=>{let road=0,base=0,city=0;for(const e in s.rd)if(s.rd[e]===p)road++;for(const v in s.bld)if(s.bld[v].p===p)s.bld[v].c?city++:base++;return{road,base,city}};
+const order=s=>{const n=s.players.length,a=[...Array(n).keys()];return a.concat([...a].reverse())};
+function canBase(s,p,v,setup){return isV(v)&&!s.bld[v]&&VX[v].nb.every(n=>!s.bld[n])&&(setup||VX[v].ed.some(e=>s.rd[e]===p))}
+function canRoad(s,p,e,from){
+ if(!isE(e)||s.rd[e]!==undefined)return false;
+ const {a,b}=EG[e];
+ if(from!=null)return a===from||b===from;
+ return [a,b].some(v=>{const B=s.bld[v];if(B)return B.p===p;return VX[v].ed.some(x=>x!==e&&s.rd[x]===p)});
+}
+const canCity=(s,p,v)=>isV(v)&&s.bld[v]&&s.bld[v].p===p&&!s.bld[v].c;
+function ratio(s,p,r){let best=4;for(const pt of s.ports){const{a,b}=EG[pt.e];if([a,b].some(v=>s.bld[v]&&s.bld[v].p===p)){if(pt.t===r)best=2;else if(pt.t==='any')best=Math.min(best,3)}}return best}
+function vp(s,p,hidden){const c=count(s,p),P=s.players[p];return c.base+2*c.city+(s.longest===p?2:0)+(s.army===p?2:0)+(hidden?P.dev.filter(d=>d.t==='rel').length:0)}
+function log(s,t){s.log.push(t);if(s.log.length>40)s.log.shift()}
+function pay(s,P,c){R.forEach(r=>{P.res[r]-=c[r]||0;s.bank[r]+=c[r]||0})}
+function roadLen(s,p){
+ let best=0;
+ const dfs=(v,used)=>{const B=s.bld[v];if(used.size&&B&&B.p!==p)return 0;let m=0;for(const e of VX[v].ed)if(s.rd[e]===p&&!used.has(e)){used.add(e);m=Math.max(m,1+dfs(other(e,v),used));used.delete(e)}return m};
+ const st=new Set();for(const e in s.rd)if(s.rd[e]===p){st.add(EG[e].a);st.add(EG[e].b)}
+ st.forEach(v=>best=Math.max(best,dfs(v,new Set())));return best;
+}
+function updLongest(s){
+ const L=s.players.map((_,i)=>roadLen(s,i));s.lens=L;const max=Math.max(...L),cur=s.longest;
+ if(cur>=0&&L[cur]>=5&&L[cur]===max)return;
+ const tops=L.map((l,i)=>l===max?i:-1).filter(i=>i>=0),nw=max>=5&&tops.length===1?tops[0]:-1;
+ if(nw!==cur){s.longest=nw;log(s,nw>=0?`${s.players[nw].name} consigue la Red más larga`:'Nadie tiene ahora la Red más larga')}
+}
+function produce(s,n){
+ const gain=s.players.map(()=>({h:0,m:0,c:0,g:0,e:0}));
+ s.hexes.forEach((r,h)=>{if(s.nums[h]!==n||h===s.robber||r==='x')return;hexV[h].forEach(v=>{const B=s.bld[v];if(B)gain[B.p][r]+=B.c?2:1})});
+ R.forEach(r=>{const t=gain.reduce((a,g)=>a+g[r],0);if(t<=s.bank[r])return;const who=gain.filter(g=>g[r]>0);if(who.length===1)who[0][r]=s.bank[r];else gain.forEach(g=>g[r]=0)});
+ gain.forEach((g,i)=>R.forEach(r=>{s.players[i].res[r]+=g[r];s.bank[r]-=g[r]}));
+ const parts=gain.map((g,i)=>{const t=R.filter(r=>g[r]).map(r=>g[r]+' '+RN[r]).join(', ');return t?s.players[i].name+': '+t:''}).filter(Boolean);
+ log(s,parts.length?'Reciben — '+parts.join(' · '):'Nadie recibe nada');
+}
+function steal(s,p,v){
+ const V=s.players[v],pool=R.flatMap(r=>Array(V.res[r]).fill(r));
+ if(pool.length){const r=pool[Math.random()*pool.length|0];V.res[r]--;s.players[p].res[r]++;s.stolen={id:(s.stolen?.id||0)+1,p,v,r};log(s,`${s.players[p].name} roba una carta a ${V.name}`)}
+ s.victims=null;s.sub=s.rolled?'main':'roll';
+}
+function newGame(pls,target){
+ const b=newBoard();
+ const deck=shuffle([...Array(14).fill('esc'),...Array(5).fill('rel'),'ing','ing','car','car','emb','emb']);
+ return {phase:'setup',target,players:pls.map((p,i)=>({tok:p.tok,name:p.name,col:i,on:p.on,res:{h:0,m:0,c:0,g:0,e:0},dev:[],esc:0})),
+  hexes:b.hexes,nums:b.nums,ports:b.ports,robber:b.robber,bld:{},rd:{},bank:{h:19,m:19,c:19,g:19,e:19},deck,
+  turn:0,turnNo:0,setup:{i:0,need:'base',last:-1},sub:null,dice:null,rollId:0,rolled:false,discard:null,victims:null,offer:null,devUsed:false,free:0,longest:-1,army:-1,lens:pls.map(()=>0),log:['¡Empieza la colocación! Cada uno pone una base y una ruta.'],winner:-1,stolen:null};
+}
+function act(s,p,a){
+ const P=s.players[p],me=s.turn===p,n=s.players.length,main=s.phase==='play'&&me&&s.sub==='main';
+ if(!P)return'No estás en la partida';
+ switch(a.t){
+ case 'setBase':{
+  if(s.phase!=='setup'||!me||s.setup.need!=='base')return'No te toca';
+  if(!canBase(s,p,a.v,true))return'Ahí no se puede: debe haber un hueco libre entre bases';
+  s.bld[a.v]={p,c:0};s.setup.need='road';s.setup.last=a.v;
+  if(s.setup.i>=n)VX[a.v].hx.forEach(h=>{const r=s.hexes[h];if(r!=='x'&&s.bank[r]>0){P.res[r]++;s.bank[r]--}});
+  log(s,`${P.name} coloca una base`);break}
+ case 'setRoad':{
+  if(s.phase!=='setup'||!me||s.setup.need!=='road')return'No te toca';
+  if(!canRoad(s,p,a.e,s.setup.last))return'La ruta debe salir de la base que acabas de poner';
+  s.rd[a.e]=p;s.setup.i++;s.setup.need='base';
+  if(s.setup.i>=2*n){s.phase='play';s.turn=0;s.turnNo=1;s.sub='roll';log(s,`Colocación terminada. Empieza ${s.players[0].name}.`)}
+  else s.turn=order(s)[s.setup.i];
+  break}
+ case 'roll':{
+  if(s.phase!=='play'||!me||s.sub!=='roll')return'Ahora no puedes tirar';
+  const d=[1+Math.random()*6|0,1+Math.random()*6|0],sum=d[0]+d[1];s.dice=d;s.rollId++;s.rolled=true;
+  log(s,`${P.name} saca ${sum}`);
+  if(sum===7){
+   s.discard={};s.players.forEach((Q,i)=>{const t=tot(Q.res);if(t>7)s.discard[i]=Math.floor(t/2)});
+   if(Object.keys(s.discard).length){s.sub='discard';log(s,'¡7! Quien tenga más de 7 cartas descarta la mitad')}else{s.discard=null;s.sub='robber'}
+  }else{produce(s,sum);s.sub='main'}
+  break}
+ case 'discard':{
+  if(s.sub!=='discard'||!s.discard||!s.discard[p])return'No tienes que descartar';
+  const c=a.c||{};if(R.some(r=>!Number.isInteger(c[r]||0)||(c[r]||0)<0))return'Selección no válida';
+  if(tot(c)!==s.discard[p]||!has(P,c))return`Debes descartar ${s.discard[p]} cartas`;
+  pay(s,P,c);delete s.discard[p];log(s,`${P.name} descarta ${tot(c)} cartas`);
+  if(!Object.keys(s.discard).length){s.discard=null;s.sub='robber'}
+  break}
+ case 'robber':{
+  if(s.phase!=='play'||!me||s.sub!=='robber')return'No te toca mover el pirata';
+  if(!isH(a.h)||a.h===s.robber)return'Elige otro planeta';
+  s.robber=a.h;log(s,`${P.name} mueve el pirata`);
+  const vs=[...new Set(hexV[a.h].map(v=>s.bld[v]?.p).filter(q=>q!=null&&q!==p&&tot(s.players[q].res)>0))];
+  if(!vs.length)s.sub=s.rolled?'main':'roll';else if(vs.length===1)steal(s,p,vs[0]);else{s.victims=vs;s.sub='steal'}
+  break}
+ case 'steal':{
+  if(s.sub!=='steal'||!me||!s.victims.includes(a.v))return'No puedes robar a ese jugador';
+  steal(s,p,a.v);break}
+ case 'road':{
+  if(!main)return'Ahora no puedes construir';if(!has(P,COST.road))return'Te faltan recursos';
+  if(count(s,p).road>=15)return'No te quedan rutas';if(!canRoad(s,p,a.e))return'La ruta debe tocar otra ruta o base tuya';
+  pay(s,P,COST.road);s.rd[a.e]=p;log(s,`${P.name} construye una ruta`);updLongest(s);break}
+ case 'base':{
+  if(!main)return'Ahora no puedes construir';if(!has(P,COST.base))return'Te faltan recursos';
+  if(count(s,p).base>=5)return'No te quedan bases: mejora alguna a estación';if(!canBase(s,p,a.v,false))return'Ahí no se puede';
+  pay(s,P,COST.base);s.bld[a.v]={p,c:0};log(s,`${P.name} construye una base`);updLongest(s);break}
+ case 'city':{
+  if(!main)return'Ahora no puedes construir';if(!has(P,COST.city))return'Te faltan recursos';
+  if(count(s,p).city>=4)return'No te quedan estaciones';if(!canCity(s,p,a.v))return'Elige una base tuya';
+  pay(s,P,COST.city);s.bld[a.v].c=1;log(s,`${P.name} mejora una base a estación`);break}
+ case 'buy':{
+  if(!main)return'Ahora no puedes comprar';if(!has(P,COST.dev))return'Te faltan recursos';if(!s.deck.length)return'No quedan cartas';
+  pay(s,P,COST.dev);P.dev.push({t:s.deck.pop(),n:s.turnNo});log(s,`${P.name} compra una carta de tecnología`);break}
+ case 'play':{
+  if(s.phase!=='play'||!me||!['roll','main'].includes(s.sub))return'Ahora no puedes jugar cartas';
+  if(s.devUsed)return'Solo puedes jugar una carta por turno';
+  if(a.d!=='esc'&&s.sub!=='main')return'Esta carta se juega después de tirar';
+  const i=P.dev.findIndex(d=>d.t===a.d&&d.n<s.turnNo&&d.t!=='rel');
+  if(i<0)return P.dev.some(d=>d.t===a.d)?'No puedes jugar una carta comprada en este turno':'No tienes esa carta';
+  if(a.d==='car'&&(!R.includes(a.r1)||!R.includes(a.r2)||s.bank[a.r1]<(a.r1===a.r2?2:1)||s.bank[a.r2]<1))return'La reserva no tiene esos recursos';
+  if(a.d==='emb'&&!R.includes(a.r))return'Elige un recurso';
+  if(a.d==='ing'&&count(s,p).road>=15)return'No te quedan rutas';
+  P.dev.splice(i,1);s.devUsed=true;log(s,`${P.name} juega ${DN[a.d]}`);
+  if(a.d==='esc'){P.esc++;if(P.esc>=3&&(s.army<0||(s.army!==p&&P.esc>s.players[s.army].esc))){s.army=p;log(s,`${P.name} consigue la Mayor flota`)}s.sub='robber'}
+  if(a.d==='ing'){s.free=Math.min(2,15-count(s,p).road);s.sub='roads2'}
+  if(a.d==='car'){[a.r1,a.r2].forEach(r=>{P.res[r]++;s.bank[r]--})}
+  if(a.d==='emb'){let k=0;s.players.forEach((Q,j)=>{if(j!==p){k+=Q.res[a.r];P.res[a.r]+=Q.res[a.r];Q.res[a.r]=0}});log(s,`${P.name} se lleva ${k} de ${RN[a.r]}`)}
+  break}
+ case 'free':{
+  if(s.sub!=='roads2'||!me)return'No tienes rutas gratis';if(!canRoad(s,p,a.e))return'La ruta debe tocar otra ruta o base tuya';
+  s.rd[a.e]=p;s.free--;updLongest(s);
+  if(s.free<=0||!EG.some((_,e)=>canRoad(s,p,e))){s.free=0;s.sub='main'}
+  break}
+ case 'bank':{
+  if(!main)return'Ahora no puedes cambiar';if(!R.includes(a.g)||!R.includes(a.w)||a.g===a.w)return'Elige dos recursos distintos';
+  const k=ratio(s,p,a.g);if(P.res[a.g]<k)return`Necesitas ${k} de ${RN[a.g]}`;if(s.bank[a.w]<1)return'La reserva no tiene ese recurso';
+  P.res[a.g]-=k;s.bank[a.g]+=k;P.res[a.w]++;s.bank[a.w]--;log(s,`${P.name} cambia ${k} ${RN[a.g]} por 1 ${RN[a.w]}`);break}
+ case 'offer':{
+  if(!main)return'Solo en tu turno, después de tirar';
+  const g=a.give||{},w=a.get||{};if([g,w].some(o=>R.some(r=>!Number.isInteger(o[r]||0)||(o[r]||0)<0)))return'Oferta no válida';
+  if(!tot(g)||!tot(w))return'Pon algo que das y algo que pides';if(!has(P,g))return'No tienes lo que ofreces';
+  s.offer={id:(s.offer?.id||0)+1,from:p,give:g,get:w,no:[]};log(s,`${P.name} propone un cambio`);break}
+ case 'cancel':{if(!s.offer||s.offer.from!==p)return'No hay oferta';s.offer=null;break}
+ case 'accept':{
+  const o=s.offer;if(!o||o.from===p||o.id!==a.id)return'Esa oferta ya no está';
+  const F=s.players[o.from];if(!has(P,o.get))return'No tienes lo que te piden';if(!has(F,o.give))return'Ya no tiene lo que ofrecía';
+  R.forEach(r=>{const g=o.give[r]||0,w=o.get[r]||0;F.res[r]+=w-g;P.res[r]+=g-w});
+  log(s,`${P.name} acepta el cambio de ${F.name}`);s.offer=null;break}
+ case 'reject':{
+  const o=s.offer;if(!o||o.from===p||o.id!==a.id)return null;if(!o.no.includes(p))o.no.push(p);
+  if(o.no.length>=n-1){log(s,'Nadie acepta el cambio');s.offer=null}break}
+ case 'end':{
+  if(!main)return'Ahora no puedes pasar';
+  s.offer=null;s.devUsed=false;s.free=0;s.rolled=false;s.turn=(s.turn+1)%n;s.turnNo++;s.sub='roll';log(s,`Turno de ${s.players[s.turn].name}`);break}
+ default:return'Acción desconocida';
+ }
+ if(s.phase==='play'&&vp(s,s.turn,true)>=s.target){s.phase='end';s.winner=s.turn;log(s,`¡${s.players[s.turn].name} gana!`)}
+ return null;
+}
+
+/* ---------- red ---------- */
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let TOK=ls.get('orbita-tok');if(!TOK){TOK=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('orbita-tok',TOK)}
+const qs=new URLSearchParams(location.search),PS=qs.get('ps');
+const peerOpts=PS?{host:PS.split(':')[0],port:+PS.split(':')[1],path:'/',secure:false}:{};
+const pidOf=c=>'orbita-cst-'+c.toLowerCase();
+let peer=null,conns={},hostConn=null,IS_HOST=false,CODE='',S=null,ME=-1,net='',fatal=false,retryT=0,myName='';
+
+function hostOpen(fresh,tries=0){
+ if(peer)peer.destroy();
+ peer=new Peer(pidOf(CODE),peerOpts);
+ peer.on('open',()=>{net='';render()});
+ peer.on('connection',c=>{c.on('data',d=>onHost(c,d));c.on('close',()=>drop(c));c.on('error',()=>drop(c))});
+ peer.on('disconnected',()=>{net='Reconectando…';render();setTimeout(()=>{if(peer&&!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch(e){}},1500)});
+ peer.on('error',err=>{
+  if(err.type==='unavailable-id'){
+   if(fresh){CODE=newCode();S.code=CODE;hostOpen(true)}
+   else if(tries<30){net='Recuperando la partida…';render();setTimeout(()=>hostOpen(false,tries+1),3000)}
+   else{net='No se pudo recuperar el código';render()}
+  }else if(['network','server-error','socket-error','socket-closed'].includes(err.type)){net='Sin conexión. Reintentando…';render();setTimeout(()=>{if(peer&&!peer.destroyed&&!peer.open)try{peer.reconnect()}catch(e){hostOpen(false)}},3000)}
+ });
+}
+function onHost(c,d){
+ if(!d||typeof d!=='object')return;
+ if(d.t==='hello'){
+  const tok=String(d.tok||'').slice(0,40),name=String(d.name||'Jugador').slice(0,14)||'Jugador';
+  let i=S.players.findIndex(p=>p.tok===tok);
+  if(i<0){
+   if(S.phase!=='lobby'){c.send({t:'err',m:'Esta partida ya ha empezado',fatal:1});return}
+   if(S.players.length>=4){c.send({t:'err',m:'La partida está llena (4 jugadores)',fatal:1});return}
+   S.players.push({tok,name,on:1});
+  }else{S.players[i].on=1;if(S.phase==='lobby')S.players[i].name=name}
+  if(conns[tok]&&conns[tok]!==c)try{conns[tok].close()}catch(e){}
+  c.tok=tok;conns[tok]=c;publish();return;
+ }
+ if(d.t==='act'&&c.tok){
+  const i=S.players.findIndex(p=>p.tok===c.tok);if(i<0||!d.a)return;
+  if(S.phase==='lobby')return;
+  const r=act(S,i,d.a);if(r)c.send({t:'err',m:r});else publish();
+ }
+}
+function drop(c){
+ if(!c.tok||conns[c.tok]!==c)return;delete conns[c.tok];
+ const i=S.players.findIndex(p=>p.tok===c.tok);if(i<0)return;
+ if(S.phase==='lobby')S.players.splice(i,1);else S.players[i].on=0;publish();
+}
+function publish(){
+ S.players.forEach(p=>{if(p.tok!==TOK)p.on=conns[p.tok]&&conns[p.tok].open?1:0});
+ for(const k in conns){const c=conns[k];if(c.open)try{c.send({t:'state',s:S})}catch(e){}}
+ ls.set('orbita-host',{code:CODE,s:S});ME=S.players.findIndex(p=>p.tok===TOK);render();
+}
+function clientOpen(){
+ if(fatal)return;
+ if(!peer||peer.destroyed){
+  peer=new Peer(peerOpts);
+  peer.on('open',connectHost);
+  peer.on('disconnected',()=>{setTimeout(()=>{if(peer&&!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch(e){}},1500)});
+  peer.on('error',err=>{if(err.type==='peer-unavailable'){net=S?'El anfitrión no está conectado. Reintentando…':'No encuentro esa partida. ¿El código es correcto?'}else net='Sin conexión. Reintentando…';render();retry()});
+ }else if(peer.open)connectHost();else if(peer.disconnected)try{peer.reconnect()}catch(e){peer.destroy();retry()}
+}
+function connectHost(){
+ if(hostConn&&hostConn.open)return;
+ const c=peer.connect(pidOf(CODE),{reliable:true,serialization:'json'});hostConn=c;
+ const to=setTimeout(()=>{if(!c.open){try{c.close()}catch(e){}if(hostConn===c){hostConn=null;retry()}}},12000);
+ c.on('open',()=>{clearTimeout(to);c.send({t:'hello',tok:TOK,name:myName});net='';render()});
+ c.on('data',d=>{if(d.t==='state'){S=d.s;ME=S.players.findIndex(p=>p.tok===TOK);ls.set('orbita-join',{code:CODE});render()}else if(d.t==='err'){toast(d.m);if(d.fatal){fatal=true;ls.del('orbita-join');setTimeout(()=>location.reload(),2500)}}});
+ c.on('close',()=>{if(hostConn===c){hostConn=null;net='Conexión perdida. Reconectando…';render();retry()}});
+}
+function retry(){clearTimeout(retryT);retryT=setTimeout(()=>{if(!(hostConn&&hostConn.open))clientOpen()},2500)}
+function send(a){
+ ui.mode=null;
+ if(IS_HOST){const r=act(S,ME,a);if(r){toast(r);render()}else publish()}
+ else if(hostConn&&hostConn.open){hostConn.send({t:'act',a});render()}
+ else{toast('Sin conexión. Reconectando…');clientOpen()}
+}
+const newCode=()=>Array.from({length:4},()=>LET[Math.random()*LET.length|0]).join('');
+let wl=null;async function wake(){try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(S&&S.phase!=='lobby')wake();
+ if(IS_HOST){if(peer&&peer.disconnected&&!peer.destroyed)try{peer.reconnect()}catch(e){}}else if(CODE&&!(hostConn&&hostConn.open))clientOpen()});
+
+/* ---------- interfaz ---------- */
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ui={mode:null,sheet:null,bg:null,bw:null,give:{},get:{},disc:{},car:[],emb:null},lastRoll=0,lastSteal=-1,lastTurn=-1;
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+const col=p=>COLS[S.players[p].col];
+function icon(r,x,y,k,c){
+ c=c||'#1b1530';const g=`<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">`;
+ const d={
+  h:'<path d="M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5M0-10l-3-3M0-10l3-3M0 10l-3 3M0 10l3 3"/>',
+  m:'<path d="M0-10 9-5V5L0 10-9 5V-5ZM0 0 9-5M0 0V10M0 0-9-5"/>',
+  c:'<path d="M-6-9H6L10-3 0 10-10-3ZM-10-3H10M-3-9-4-3 0 10 4-3 3-9"/>',
+  g:'<circle cx="-4" cy="2" r="6"/><circle cx="5" cy="-2" r="5"/><path d="M-10 9H10"/>',
+  e:'<circle cx="0" cy="-5" r="4"/><circle cx="-6" cy="5" r="4"/><circle cx="6" cy="5" r="4"/>',
+  x:'<circle cx="-3" cy="-2" r="5"/><circle cx="6" cy="5" r="3"/>'
+ };return g+d[r]+'</g>';
+}
+const svgI=(r,c)=>`<svg viewBox="-13 -13 26 26">${icon(r,0,0,1,c)}</svg>`;
+const costH=c=>`<span class="cost">${R.flatMap(r=>Array(c[r]||0).fill(r)).map(r=>`<span class="mini" style="background:${RC[r]}" title="${RN[r]}">${svgI(r)}</span>`).join('')}</span>`;
+
+const VB=(()=>{const xs=VX.map(v=>v.x),ys=VX.map(v=>v.y),m=58;return[Math.min(...xs)-m,Math.min(...ys)-m,Math.max(...xs)-Math.min(...xs)+2*m,Math.max(...ys)-Math.min(...ys)+2*m]})();
+function picks(){
+ const s=S;if(!s||ME<0||s.turn!==ME)return null;
+ if(s.phase==='setup')return s.setup.need==='base'?{k:'v',l:VX.map((_,v)=>v).filter(v=>canBase(s,ME,v,true)),t:'setBase'}:{k:'e',l:EG.map((_,e)=>e).filter(e=>canRoad(s,ME,e,s.setup.last)),t:'setRoad'};
+ if(s.phase!=='play')return null;
+ if(s.sub==='robber')return{k:'h',l:HX.map((_,h)=>h).filter(h=>h!==s.robber),t:'robber'};
+ if(s.sub==='roads2')return{k:'e',l:EG.map((_,e)=>e).filter(e=>canRoad(s,ME,e)),t:'free'};
+ if(s.sub!=='main'||!ui.mode)return null;
+ if(ui.mode==='road')return{k:'e',l:EG.map((_,e)=>e).filter(e=>canRoad(s,ME,e)),t:'road'};
+ if(ui.mode==='base')return{k:'v',l:VX.map((_,v)=>v).filter(v=>canBase(s,ME,v,false)),t:'base'};
+ if(ui.mode==='city')return{k:'v',l:VX.map((_,v)=>v).filter(v=>canCity(s,ME,v)),t:'city'};
+ return null;
+}
+let PK=null;
+function drawBoard(){
+ const s=S,o=[];PK=picks();
+ const hp=(h,k)=>hexV[h].map(v=>{const X=HX[h].x+(VX[v].x-HX[h].x)*k,Y=HX[h].y+(VX[v].y-HX[h].y)*k;return X.toFixed(1)+','+Y.toFixed(1)}).join(' ');
+ // puertos
+ s.ports.forEach(pt=>{const e=EG[pt.e],A=VX[e.a],B=VX[e.b],h=HX[e.hx[0]],mx=(A.x+B.x)/2,my=(A.y+B.y)/2,dx=mx-h.x,dy=my-h.y,L=Math.hypot(dx,dy),px=mx+dx/L*30,py=my+dy/L*30;
+  o.push(`<path d="M${A.x} ${A.y}L${px} ${py}L${B.x} ${B.y}" stroke="#fdf7ea" stroke-opacity=".55" stroke-width="3" fill="none"/><circle cx="${px}" cy="${py}" r="17" fill="${pt.t==='any'?'#fdf7ea':RC[pt.t]}" stroke="#14112a" stroke-width="3"/><text x="${px}" y="${py+5}" text-anchor="middle" font-family="Chakra Petch" font-weight="700" font-size="14" fill="#1b1530">${pt.t==='any'?'3:1':'2:1'}</text>`)});
+ // planetas
+ HX.forEach((h,i)=>{const r=s.hexes[i],n=s.nums[i];
+  o.push(`<polygon points="${hp(i,.95)}" fill="${RC[r]}"/><polygon points="${hp(i,.78)}" fill="#fff" fill-opacity=".13"/>`);
+  o.push(icon(r,h.x,h.y-(n?21:0),1.25,r==='x'?'#8a7fb0':'#1b1530'));
+  if(n){const red=n===6||n===8,pip=6-Math.abs(7-n);o.push(`<circle cx="${h.x}" cy="${h.y+13}" r="18" fill="#fdf7ea" stroke="#1b1530" stroke-opacity=".25" stroke-width="2"/><text x="${h.x}" y="${h.y+18}" text-anchor="middle" font-family="Chakra Petch" font-weight="700" font-size="${red?19:17}" fill="${red?'#d6332f':'#1b1530'}">${n}</text>`);
+   for(let j=0;j<pip;j++)o.push(`<circle cx="${h.x+(j-(pip-1)/2)*4.4}" cy="${h.y+25}" r="1.5" fill="${red?'#d6332f':'#1b1530'}"/>`)}
+ });
+ // rutas
+ for(const e in s.rd){const E=EG[e],A=VX[E.a],B=VX[E.b],k=.17,x1=A.x+(B.x-A.x)*k,y1=A.y+(B.y-A.y)*k,x2=B.x-(B.x-A.x)*k,y2=B.y-(B.y-A.y)*k;
+  o.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#14112a" stroke-width="13" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col(s.rd[e])}" stroke-width="8" stroke-linecap="round"/>`)}
+ // pirata
+ {const h=HX[s.robber];o.push(`<g transform="translate(${h.x+(s.nums[s.robber]?24:0)} ${h.y+(s.nums[s.robber]?-2:6)})"><circle r="15" fill="#14112a" stroke="#fdf7ea" stroke-width="2.5"/><path d="M-7-3a7 7 0 0 1 14 0v3h-14z" fill="#fdf7ea"/><circle cx="-3" cy="-2" r="1.6" fill="#14112a"/><circle cx="3" cy="-2" r="1.6" fill="#14112a"/><path d="M-7 6 7 10M-7 10 7 6" stroke="#fdf7ea" stroke-width="2"/></g>`)}
+ // edificios
+ for(const v in s.bld){const B=s.bld[v],P=VX[v],c=col(B.p);
+  o.push(B.c?`<g transform="translate(${P.x} ${P.y})"><path d="M-14 10V-2L-7-8V-14H0V-6L14-6V10Z" fill="${c}" stroke="#14112a" stroke-width="3" stroke-linejoin="round"/><circle cx="-3.5" cy="-14" r="2.5" fill="#14112a"/></g>`
+   :`<g transform="translate(${P.x} ${P.y})"><path d="M-10 8V-1A10 10 0 0 1 10-1V8Z" fill="${c}" stroke="#14112a" stroke-width="3" stroke-linejoin="round"/></g>`)}
+ // selección
+ if(PK){
+  if(PK.k==='h')PK.l.forEach(h=>o.push(`<polygon data-h="${h}" points="${hp(h,.95)}" fill="#fff" fill-opacity=".01" stroke="#fff" stroke-width="4" stroke-dasharray="8 6" class="pulse" style="cursor:pointer"/>`));
+  if(PK.k==='e')PK.l.forEach(e=>{const E=EG[e],A=VX[E.a],B=VX[E.b];o.push(`<line data-e="${e}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#fff" stroke-opacity=".55" stroke-width="10" stroke-linecap="round" class="pulse"/><line data-e="${e}" x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="transparent" stroke-width="26" style="cursor:pointer"/>`)});
+  if(PK.k==='v')PK.l.forEach(v=>{const P=VX[v];o.push(`<circle cx="${P.x}" cy="${P.y}" r="11" fill="#fff" fill-opacity=".55" stroke="#fff" stroke-width="3" class="pulse"/><circle data-v="${v}" cx="${P.x}" cy="${P.y}" r="22" fill="transparent" style="cursor:pointer"/>`)});
+ }
+ const b=$('board');b.setAttribute('viewBox',VB.join(' '));b.innerHTML=o.join('');
+}
+$('board').addEventListener('click',ev=>{
+ const t=ev.target.closest('[data-v],[data-e],[data-h]');if(!t||!PK)return;
+ const k=t.dataset.v!=null?'v':t.dataset.e!=null?'e':'h',i=+t.dataset[k];
+ if(k!==PK.k||!PK.l.includes(i))return;
+ send(k==='v'?{t:PK.t,v:i}:k==='e'?{t:PK.t,e:i}:{t:PK.t,h:i});
+});
+
+function status(){
+ const s=S,P=s.players[s.turn],mine=s.turn===ME,who=mine?'Tú':esc(P.name);
+ if(s.phase==='setup')return mine?(s.setup.need==='base'?'Coloca una base en un punto iluminado':'Coloca una ruta junto a tu base'):`${who} está colocando ${s.setup.need==='base'?'una base':'una ruta'}`;
+ if(s.phase==='end')return`${s.winner===ME?'¡Has ganado!':esc(s.players[s.winner].name)+' gana'}`;
+ if(s.sub==='roll')return mine?'Tu turno: tira los dados':`Turno de ${who}`;
+ if(s.sub==='discard')return'Descartando: '+Object.keys(s.discard).map(i=>esc(s.players[i].name)).join(', ');
+ if(s.sub==='robber')return mine?'Toca el planeta donde mover el pirata':`${who} mueve el pirata`;
+ if(s.sub==='steal')return mine?'Elige a quién robar':`${who} elige a quién robar`;
+ if(s.sub==='roads2')return mine?`Coloca ${s.free} ruta${s.free>1?'s':''} gratis`:`${who} coloca rutas gratis`;
+ if(mine&&ui.mode)return`Toca dónde poner: ${BN[ui.mode].toLowerCase()}`;
+ return mine?'Tu turno: construye, comercia o pasa':`Turno de ${who}`;
+}
+function render(){
+ const n=$('net');n.hidden=!net;n.textContent=net;
+ const scr=!S?'home':S.phase==='lobby'?'lobby':'game';
+ document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===scr));
+ if(scr==='home')return renderHome();
+ if(scr==='lobby')return renderLobby();
+ const s=S;
+ if(ME<0){$('status').textContent='No estás en esta partida';return}
+ if(s.rollId!==lastRoll&&s.dice){lastRoll=s.rollId;$('dice').innerHTML=s.dice.map(d=>`<div class="die shake">${d}</div>`).join('');if(s.dice[0]+s.dice[1]===7)toast('¡Ha salido un 7! Pirata a la vista')}
+ else if(!s.dice)$('dice').innerHTML='';
+ if(lastSteal===-1)lastSteal=s.stolen?s.stolen.id:0;
+ else if(s.stolen&&s.stolen.id!==lastSteal){if(s.stolen.p===ME||s.stolen.v===ME)toast(s.stolen.p===ME?`Robas 1 ${RN[s.stolen.r]} a ${s.players[s.stolen.v].name}`:`${s.players[s.stolen.p].name} te roba 1 ${RN[s.stolen.r]}`);lastSteal=s.stolen.id}
+ if(lastTurn!==s.turnNo+'/'+s.turn){if(lastTurn!==-1&&s.turn===ME&&s.phase==='play'){toast('¡Te toca!');try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}lastTurn=s.turnNo+'/'+s.turn;ui.mode=null}
+ if(s.sub!=='main')ui.mode=null;
+ // jugadores
+ $('chips').innerHTML=s.players.map((P,i)=>{const pts=vp(s,i,i===ME),c=tot(P.res);
+  return`<div class="chip${i===s.turn&&s.phase!=='end'?' act':''}${P.on?'':' off'}"><b><span class="dot" style="background:${COLS[P.col]}"></span>${esc(i===ME?'Tú':P.name)}</b><div class="st"><span class="vp">${pts} pt</span> · ${c} cartas${P.dev.length?' · '+P.dev.length+' tec':''}${P.esc?' · '+P.esc+' esc':''}</div><div>${s.longest===i?'<span class="badge">Red</span>':''}${s.army===i?'<span class="badge">Flota</span>':''}${P.on?'':'<span class="small"> sin conexión</span>'}</div></div>`}).join('');
+ drawBoard();
+ $('status').innerHTML=`<b>${status()}</b><span>${esc(s.log[s.log.length-1]||'')}</span>`;
+ const P=s.players[ME];
+ $('hand').innerHTML=R.map(r=>`<div class="res" style="background:${RC[r]}">${svgI(r)}${P.res[r]}<small>${RN[r]}</small></div>`).join('')+`<button class="res dev" id="bCards" style="min-height:0;padding:4px 2px">${P.dev.length}<small>Tecno.</small></button>`;
+ $('bCards').onclick=()=>openSheet('cards');
+ // oferta recibida
+ const o=s.offer;
+ if(o&&o.from!==ME&&!o.no.includes(ME)){const ok=has(P,o.get);
+  $('offerBox').innerHTML=`<div class="offer"><div><b>${esc(s.players[o.from].name)}</b> te da ${costH(o.give)} y pide ${costH(o.get)}</div><div class="row"><button class="pri" id="oA" ${ok?'':'disabled'}>${ok?'Aceptar':'No te llega'}</button><button id="oN">No, gracias</button></div></div>`;
+  $('oA').onclick=()=>send({t:'accept',id:o.id});$('oN').onclick=()=>send({t:'reject',id:o.id});
+ }else if(o&&o.from===ME){$('offerBox').innerHTML=`<div class="offer"><div>Ofreces ${costH(o.give)} por ${costH(o.get)}. ${o.no.length?'Rechazan: '+o.no.map(i=>esc(s.players[i].name)).join(', '):'Esperando respuesta…'}</div><button id="oC">Retirar oferta</button></div>`;$('oC').onclick=()=>send({t:'cancel'})}
+ else $('offerBox').innerHTML='';
+ // acciones
+ const A=[],mine=s.turn===ME;
+ if(s.phase==='end'){A.push(`<button class="pri" id="aEnd">Ver resultado</button>`)}
+ else if(mine&&s.phase==='play'){
+  if(s.sub==='roll'){A.push(`<button class="pri" id="aRoll">Tirar dados</button>`);if(P.dev.some(d=>d.t==='esc'&&d.n<s.turnNo)&&!s.devUsed)A.push(`<button id="aCards">Jugar escolta</button>`)}
+  else if(s.sub==='main'){if(ui.mode)A.push(`<button id="aCancel">Cancelar</button>`);else A.push(`<button class="pri" id="aBuild">Construir</button><button id="aTrade">Comerciar</button><button id="aCards">Cartas</button><button id="aPass">Pasar turno</button>`)}
+ }
+ if(!A.length)A.push(`<button id="aRules">Cómo se juega</button><button id="aLog">Lo último que ha pasado</button>`);
+ $('acts').innerHTML=A.join('');
+ const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+ on('aRoll',()=>send({t:'roll'}));on('aBuild',()=>openSheet('build'));on('aTrade',()=>openSheet('trade'));on('aCards',()=>openSheet('cards'));
+ on('aPass',()=>send({t:'end'}));on('aCancel',()=>{ui.mode=null;render()});on('aRules',()=>openSheet('rules'));on('aLog',()=>openSheet('log'));on('aEnd',()=>openSheet('end'));
+ // paneles obligatorios
+ if(s.phase!=='end')ui.endSeen=0;
+ else if(ui.sheet!=='end'&&!ui.endSeen){ui.endSeen=1;ui.sheet='end'}
+ if(s.sub==='discard'&&s.discard&&s.discard[ME])ui.sheet='discard';
+ else if(ui.sheet==='discard')ui.sheet=null;
+ if(s.sub==='steal'&&mine)ui.sheet='steal';else if(ui.sheet==='steal')ui.sheet=null;
+ renderSheet();
+}
+function renderHome(){
+ const h=ls.get('orbita-host'),j=ls.get('orbita-join');let x='';
+ if(h&&h.s&&h.s.phase!=='end'&&h.s.phase!=='lobby')x+=`<button class="pri" id="bResH">Continuar mi partida ${esc(h.code)}</button>`;
+ if(j&&j.code)x+=`<button class="pri" id="bResJ">Volver a la partida ${esc(j.code)}</button>`;
+ $('resumeBox').innerHTML=x;$('resumeBox').style.display=x?'grid':'none';$('resumeBox').style.gap='10px';
+ if($('bResH'))$('bResH').onclick=()=>{myName=h.s.players.find(p=>p.tok===TOK)?.name||'Anfitrión';IS_HOST=true;CODE=h.code;S=h.s;ME=S.players.findIndex(p=>p.tok===TOK);S.players.forEach(p=>{if(p.tok!==TOK)p.on=0});hostOpen(false);wake();render()};
+ if($('bResJ'))$('bResJ').onclick=()=>{myName=($('nm').value.trim()||ls.get('orbita-name')||'Jugador').slice(0,14);IS_HOST=false;CODE=j.code;net='Conectando…';render();clientOpen();wake()};
+}
+function renderLobby(){
+ const s=S,url=location.origin+location.pathname+'#'+CODE;
+ const host=IS_HOST;
+ $('lobby').innerHTML=`<div class="hero"><h1 style="font-size:40px">Órbita</h1></div>
+ <div class="card"><div class="small" style="text-align:center">Código de la partida</div><div class="code">${esc(CODE)}</div>
+ ${host?`<div class="row"><a href="https://wa.me/?text=${encodeURIComponent('¡Juega a Órbita conmigo! Entra aquí: '+url)}" target="_blank" rel="noopener" style="flex:1"><button class="pri" style="width:100%">Invitar por WhatsApp</button></a><button id="bCopy">Copiar enlace</button></div><div class="small">Tus amigos entran con el enlace o escribiendo el código.</div>`:'<div class="small" style="text-align:center">Esperando a que el anfitrión empiece la partida…</div>'}</div>
+ <div class="card"><h2>Jugadores (${s.players.length}/4)</h2><div class="plist">${s.players.map((p,i)=>`<div class="pl"><span class="dot" style="background:${COLS[i]}"></span><b style="flex:1">${esc(p.name)}</b>${i===0?'<span class="small">anfitrión</span>':''}${p.tok===TOK?'<span class="small">tú</span>':''}</div>`).join('')}</div>
+ ${host?`<label class="small" for="tg">Puntos para ganar</label><select id="tg">${[8,10,12].map(v=>`<option ${v===s.target?'selected':''}>${v}</option>`).join('')}</select>
+ <button class="pri" id="bStart" ${s.players.length<2?'disabled':''}>${s.players.length<2?'Hacen falta 2 jugadores':'Empezar partida'}</button>`:`<div class="small">Se gana con ${s.target} puntos.</div>`}
+ <button id="bLeave">Salir</button></div>`;
+ if(host){$('bCopy').onclick=()=>{navigator.clipboard.writeText(url).then(()=>toast('Enlace copiado'),()=>toast(url))};
+  $('tg').onchange=e=>{s.target=+e.target.value;publish()};
+  $('bStart').onclick=()=>{const pl=shuffle([...s.players]);S=newGame(pl,s.target);S.code=CODE;wake();publish()}}
+ $('bLeave').onclick=leave;
+}
+function leave(){ls.del('orbita-join');if(IS_HOST&&S&&S.phase==='lobby')ls.del('orbita-host');try{peer&&peer.destroy()}catch(e){}location.href=location.pathname}
+function openSheet(k){ui.sheet=k;ui.give={};ui.get={};ui.bg=null;ui.bw=null;ui.disc={};ui.car=[];ui.emb=null;renderSheet()}
+function closeSheet(){ui.sheet=null;renderSheet()}
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'&&!['discard','steal'].includes(ui.sheet))closeSheet()});
+function stepper(obj,max,id){return`<div class="rgrid">${R.map(r=>`<div class="step"><div class="rb" style="background:${RC[r]}">${svgI(r)}<b>${obj[r]||0}</b><small>${RN[r]}</small></div><div class="pm"><button data-s="${id}" data-r="${r}" data-d="-1" aria-label="Menos ${RN[r]}">−</button><button data-s="${id}" data-r="${r}" data-d="1" aria-label="Más ${RN[r]}" ${max&&(obj[r]||0)>=max[r]?'disabled':''}>+</button></div></div>`).join('')}</div>`}
+function renderSheet(){
+ const sh=$('sheet'),pn=$('panel');
+ if(!ui.sheet||!S){sh.hidden=true;return}
+ const s=S,k=ui.sheet,P=ME>=0&&s.players?s.players[ME]:null,x=[];
+ const close='<button id="sClose">Cerrar</button>';
+ if(k==='rules'){x.push(`<h2>Cómo se juega</h2><div class="rules">
+ <p><b>Objetivo:</b> ser el primero en llegar a los puntos de victoria (10 normalmente).</p>
+ <ul><li><b>Base:</b> 1 punto. <b>Estación:</b> 2 puntos.</li><li><b>Red más larga</b> (5 rutas seguidas o más): 2 puntos.</li><li><b>Mayor flota</b> (3 escoltas jugadas o más): 2 puntos.</li><li><b>Reliquia</b>: 1 punto cada una.</li></ul>
+ <p><b>Al empezar</b> cada jugador pone 2 bases y 2 rutas, por turnos (ida y vuelta). La segunda base te da una carta de cada planeta que toca. Entre dos bases siempre debe quedar al menos un punto libre.</p>
+ <p><b>En tu turno:</b> 1) tira los dados: los planetas con ese número dan recursos a las bases que los tocan (1 por base, 2 por estación). 2) Comercia con otros jugadores o con la reserva (4 iguales por 1, o 3:1 y 2:1 si tienes una base en un puerto). 3) Construye y pasa el turno.</p>
+ <p><b>Si sale un 7:</b> nadie recibe nada, quien tenga más de 7 cartas descarta la mitad, y quien tiró mueve el pirata a otro planeta (deja de producir) y roba una carta a alguien que tenga una base al lado.</p>
+ <h3>Lo que cuesta cada cosa</h3>${['road','base','city','dev'].map(b=>`<p>${BN[b]}: ${costH(COST[b])}</p>`).join('')}
+ <h3>Cartas de tecnología</h3>${Object.keys(DN).map(d=>`<p><b>${DN[d]}:</b> ${DD[d]}</p>`).join('')}
+ <p class="small">Solo se puede jugar una carta por turno, y no la que acabas de comprar.</p></div>${close}`)}
+ else if(k==='log'){x.push(`<h2>Lo último que ha pasado</h2><div class="log">${[...s.log].reverse().slice(0,20).map(l=>`<div>${esc(l)}</div>`).join('')}</div>${close}`)}
+ else if(k==='build'){const c=count(s,ME),lim={road:15-c.road,base:5-c.base,city:4-c.city,dev:s.deck.length};
+  const where={road:EG.some((_,e)=>canRoad(s,ME,e)),base:VX.some((_,v)=>canBase(s,ME,v,false)),city:VX.some((_,v)=>canCity(s,ME,v)),dev:true};
+  x.push(`<h2>Construir</h2>${['road','base','city','dev'].map(b=>{const ok=has(P,COST[b])&&lim[b]>0&&where[b];const why=!has(P,COST[b])?'Te faltan recursos':lim[b]<=0?'No te quedan':!where[b]?'No hay sitio disponible':'';
+   return`<button class="opt" data-b="${b}" ${ok?'':'disabled'}><span class="t"><b>${BN[b]}</b><span class="small">${why||BD[b]} · quedan ${lim[b]}</span></span>${costH(COST[b])}</button>`}).join('')}${close}`)}
+ else if(k==='trade'){
+  const rt=Object.fromEntries(R.map(r=>[r,ratio(s,ME,r)]));
+  const bOk=ui.bg&&ui.bw&&ui.bg!==ui.bw&&P.res[ui.bg]>=rt[ui.bg]&&s.bank[ui.bw]>0;
+  x.push(`<h2>Comerciar</h2><h3>Con la reserva: das</h3><div class="rgrid">${R.map(r=>`<button class="rb${ui.bg===r?' sel':''}" style="background:${RC[r]}" data-bg="${r}" ${P.res[r]<rt[r]?'disabled':''}>${svgI(r)}<small>${rt[r]}:1</small></button>`).join('')}</div>
+  <h3>Y recibes</h3><div class="rgrid">${R.map(r=>`<button class="rb${ui.bw===r?' sel':''}" style="background:${RC[r]}" data-bw="${r}" ${s.bank[r]<1?'disabled':''}>${svgI(r)}<small>${RN[r]}</small></button>`).join('')}</div>
+  <button class="pri" id="tBank" ${bOk?'':'disabled'}>${bOk?`Cambiar ${rt[ui.bg]} ${RN[ui.bg]} por 1 ${RN[ui.bw]}`:'Elige qué das y qué recibes'}</button>
+  <h3>Con los jugadores: das</h3>${stepper(ui.give,P.res,'give')}<h3>Y pides</h3>${stepper(ui.get,null,'get')}
+  <button class="pri" id="tOffer" ${tot(ui.give)&&tot(ui.get)&&!s.offer?'':'disabled'}>${s.offer?'Ya tienes una oferta abierta':'Proponer a todos'}</button>${close}`)}
+ else if(k==='cards'){
+  const g={};P.dev.forEach(d=>{g[d.t]=g[d.t]||{n:0,ok:0};g[d.t].n++;if(d.n<s.turnNo)g[d.t].ok++});
+  const can=t=>s.phase==='play'&&s.turn===ME&&!s.devUsed&&t!=='rel'&&g[t].ok>0&&(t==='esc'?['roll','main'].includes(s.sub):s.sub==='main');
+  x.push(`<h2>Tus cartas de tecnología</h2>${P.dev.length?'':'<p class="small">No tienes ninguna. Se compran en Construir.</p>'}${Object.keys(g).map(t=>`<div class="opt" style="display:grid;gap:8px"><span class="t"><b>${DN[t]} ×${g[t].n}</b><span class="small">${DD[t]}</span></span>
+   ${t==='car'&&can(t)?`<div class="rgrid">${R.map(r=>`<button class="rb${ui.car.includes(r)?' sel':''}" style="background:${RC[r]}" data-car="${r}">${svgI(r)}<small>${ui.car.filter(q=>q===r).length||RN[r]}</small></button>`).join('')}</div><span class="small">Toca 2 (puedes repetir). <button id="carR" style="min-height:32px">Borrar</button></span>`:''}
+   ${t==='emb'&&can(t)?`<div class="rgrid">${R.map(r=>`<button class="rb${ui.emb===r?' sel':''}" style="background:${RC[r]}" data-emb="${r}">${svgI(r)}<small>${RN[r]}</small></button>`).join('')}</div>`:''}
+   ${t!=='rel'?`<button class="pri" data-play="${t}" ${can(t)&&(t!=='car'||ui.car.length===2)&&(t!=='emb'||ui.emb)?'':'disabled'}>Jugar</button>`:''}</div>`).join('')}${close}`)}
+ else if(k==='discard'){const need=s.discard[ME];
+  x.push(`<h2>Descarta ${need} cartas</h2><p class="small">Ha salido un 7 y tienes más de 7 cartas.</p>${stepper(ui.disc,P.res,'disc')}<button class="pri" id="dOk" ${tot(ui.disc)===need?'':'disabled'}>Descartar (${tot(ui.disc)}/${need})</button>`)}
+ else if(k==='steal'){x.push(`<h2>¿A quién robas?</h2>${s.victims.map(v=>`<button class="opt" data-vic="${v}"><span class="dot" style="background:${col(v)}"></span><span class="t"><b>${esc(s.players[v].name)}</b><span class="small">${tot(s.players[v].res)} cartas</span></span></button>`).join('')}`)}
+ else if(k==='end'){const rk=s.players.map((p,i)=>({i,p,v:vp(s,i,true)})).sort((a,b)=>b.v-a.v);
+  x.push(`<h2>${s.winner===ME?'¡Has ganado!':esc(s.players[s.winner].name)+' gana la partida'}</h2><div class="plist">${rk.map(o=>`<div class="pl"><span class="dot" style="background:${col(o.i)}"></span><b style="flex:1">${esc(o.p.name)}</b><span class="num">${o.v} pt</span></div>`).join('')}</div>
+  ${IS_HOST?'<button class="pri" id="eAgain">Otra partida con los mismos</button>':'<p class="small">El anfitrión puede empezar otra partida.</p>'}<button id="eLeave">Salir</button>${close}`)}
+ else if(k==='menu'){x.push(`<h2>Partida ${esc(CODE)}</h2>${IS_HOST?'<p class="small">Eres el anfitrión: mantén Órbita abierta en tu móvil mientras jugáis.</p>':''}<button id="mRules">Cómo se juega</button><button id="mLog">Lo último que ha pasado</button><button id="mLeave">Salir de la partida</button>${close}`)}
+ pn.innerHTML=x.join('');sh.hidden=false;
+ const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+ on('sClose',closeSheet);on('mRules',()=>openSheet('rules'));on('mLog',()=>openSheet('log'));on('mLeave',leave);on('eLeave',leave);
+ on('eAgain',()=>{const pl=S.players.map(p=>({tok:p.tok,name:p.name,on:p.on}));pl.push(pl.shift());S=newGame(pl,S.target);S.code=CODE;ui.endSeen=0;closeSheet();publish()});
+ pn.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const t=b.dataset.b;closeSheet();if(t==='dev')send({t:'buy'});else{ui.mode=t;render()}});
+ pn.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{ui.bg=b.dataset.bg;renderSheet()});
+ pn.querySelectorAll('[data-bw]').forEach(b=>b.onclick=()=>{ui.bw=b.dataset.bw;renderSheet()});
+ on('tBank',()=>{send({t:'bank',g:ui.bg,w:ui.bw});ui.bg=ui.bw=null});
+ on('tOffer',()=>{send({t:'offer',give:ui.give,get:ui.get});closeSheet()});
+ pn.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const o=ui[b.dataset.s],r=b.dataset.r;o[r]=Math.max(0,(o[r]||0)+ +b.dataset.d);renderSheet()});
+ pn.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{if(ui.car.length<2)ui.car.push(b.dataset.car);renderSheet()});on('carR',()=>{ui.car=[];renderSheet()});
+ pn.querySelectorAll('[data-emb]').forEach(b=>b.onclick=()=>{ui.emb=b.dataset.emb;renderSheet()});
+ pn.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const t=b.dataset.play,a={t:'play',d:t};if(t==='car'){a.r1=ui.car[0];a.r2=ui.car[1]}if(t==='emb')a.r=ui.emb;closeSheet();send(a)});
+ on('dOk',()=>{const c={...ui.disc};ui.disc={};send({t:'discard',c})});
+ pn.querySelectorAll('[data-vic]').forEach(b=>b.onclick=()=>{ui.sheet=null;send({t:'steal',v:+b.dataset.vic})});
+}
+$('menuB').onclick=()=>openSheet('menu');
+$('bRules0').onclick=()=>{ui.sheet='rules';S={log:[]};renderSheet();S=null};
+const nameOk=()=>{const v=$('nm').value.trim().slice(0,14);if(!v){toast('Escribe tu nombre');$('nm').focus();return''}ls.set('orbita-name',v);return v};
+$('bCreate').onclick=()=>{myName=nameOk();if(!myName)return;IS_HOST=true;CODE=newCode();S={phase:'lobby',code:CODE,target:10,players:[{tok:TOK,name:myName,on:1}]};ME=0;hostOpen(true);publish()};
+$('bJoin').onclick=()=>{myName=nameOk();if(!myName)return;const c=$('cd').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){toast('El código tiene 4 letras');return}
+ IS_HOST=false;CODE=c;fatal=false;net='Conectando…';ls.set('orbita-join',{code:c});render();clientOpen()};
+$('nm').value=ls.get('orbita-name')||'';
+const hc=location.hash.slice(1).toUpperCase();if(/^[A-Z]{4}$/.test(hc)){$('cd').value=hc;history.replaceState(null,'',location.pathname+location.search)}
+render();
+}
+</script>
+</body>
+</html>
