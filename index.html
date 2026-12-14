@@ -207,7 +207,7 @@
 <script src="js/casther.js"></script>
 <script>
 // colecciones de la portada, a partir de COLECCIONES y PAJARITOS (js/casther.js)
-document.getElementById("cols").innerHTML = COLECCIONES.map(c => {
+document.getElementById("cols").innerHTML = COLECCIONES.filter(c => c.portada !== false).map(c => {
   const p = PAJARITOS.find(x => x.coleccion === c.id);
   return `<a class="col ${c.tono}" href="pajaritos.html?coleccion=${c.id}">
     ${p ? `<img class="ph" src="${p.fotos[0]}" alt="" loading="lazy">` : ""}

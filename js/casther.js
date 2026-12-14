@@ -13,7 +13,8 @@ const ENVIO = {                 // gastos de envío por Correos según destino, 
 const COLECCIONES = [
   {id: "clasicos", nombre: "Clásicos", txt: "Los imprescindibles", tono: "c1"},
   {id: "uv-glow", nombre: "UV / Glow", txt: "Máxima visibilidad", tono: "c2", pronto: true},
-  {id: "edicion-limitada", nombre: "Edición limitada", txt: "Series exclusivas", tono: "c3", pronto: true}
+  {id: "edicion-limitada", nombre: "Edición limitada", txt: "Series exclusivas", tono: "c3", pronto: true},
+  {id: "accesorios", nombre: "Accesorios", txt: "Para lucir tus pajaritos", tono: "c1", portada: false} // portada: false = solo sale en el catálogo
 ];
 
 // Pajaritos del catálogo. Para añadir uno nuevo, copia un bloque y cambia los datos.
@@ -23,6 +24,7 @@ const COLECCIONES = [
 //  stock: true = en stock, false = próximamente
 //  etiqueta: "Novedad", "Glow"... (opcional, sale sobre la foto)
 //  ventas: número para ordenar por "Más vendidos"
+//  tipo: "Soporte"... (opcional, para lo que no es un pajarito; por defecto "Pajarito")
 const PAJARITOS = [
   {id: "v2-atardecer", nombre: "V2 Atardecer", precio: 9.90, color: "Naranja", coleccion: "clasicos",
    efectos: ["Bicolor"], tallas: [], stock: true, etiqueta: "", ventas: 2,
@@ -31,7 +33,11 @@ const PAJARITOS = [
   {id: "v2-escama-azul", nombre: "V2 Escama azul", precio: 9.90, color: "Azul", coleccion: "clasicos",
    efectos: [], tallas: [], stock: true, etiqueta: "", ventas: 1,
    txt: "Pajarito para calamar y sepia con escamas pintadas a mano y plumas amarillas. Listo para lanzar.",
-   fotos: ["img/azul-4.jpg", "img/azul-5.jpg", "img/azul-1.jpg", "img/azul-2.jpg", "img/azul-3.jpg"]}
+   fotos: ["img/azul-4.jpg", "img/azul-5.jpg", "img/azul-1.jpg", "img/azul-2.jpg", "img/azul-3.jpg"]},
+  {id: "soporte-tentaculo-rojo", nombre: "Soporte Tentáculo Rojo", tipo: "Soporte", precio: 9.90, color: "Rojo", coleccion: "accesorios",
+   efectos: [], tallas: [], stock: true, etiqueta: "Novedad", ventas: 0,
+   txt: "Soporte impreso en 3D con forma de tentáculo para exhibir tu pajarito en la estantería, el escaparate o la mesa. El pajarito se apoya sobre el tentáculo y la base redonda lleva agujeros para fijarlo.",
+   fotos: ["img/tentaculo-1.jpg", "img/tentaculo-2.jpg", "img/tentaculo-3.jpg", "img/tentaculo-4.jpg", "img/tentaculo-5.jpg"]}
 ];
 
 // ===================================================================
@@ -146,7 +152,7 @@ function abreFicha(id) {
     <div class="pz">${euro(p.precio)} <small class="envio">+ gastos de envío</small></div>
     <p class="gratis">${gratisTxt()}</p>
     ${p.stock ? `<button type="button" class="btn sq js-add">${ICO.carro}Añadir al pedido</button>` : ""}
-    <p style="font-size:.9rem">Cada pajarito es único, porque está hecho a mano.</p></div></div>
+    ${p.tipo ? "" : '<p style="font-size:.9rem">Cada pajarito es único, porque está hecho a mano.</p>'}</div></div>
     <button type="button" class="tbtn x" aria-label="Cerrar">${ICO.x}</button>`;
   const big = $(".big", dlg);
   $$(".th button", dlg).forEach(b => b.onclick = () => { big.src = b.dataset.f; $$(".th button", dlg).forEach(x => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "true"); });
@@ -174,7 +180,7 @@ function datosGoogle() {
   if (!document.body.classList.contains("catalogo")) return;
   const s = document.createElement("script"); s.type = "application/ld+json";
   s.textContent = JSON.stringify({"@context": "https://schema.org", "@graph": PAJARITOS.map(p => ({
-    "@type": "Product", "name": "Pajarito CastHer " + p.nombre, "description": p.txt, "sku": p.id, "color": p.color,
+    "@type": "Product", "name": p.tipo ? p.nombre + " CastHer" : "Pajarito CastHer " + p.nombre, "description": p.txt, "sku": p.id, "color": p.color,
     "brand": {"@type": "Brand", "name": "CastHer Lures"},
     "image": p.fotos.map(f => new URL(f, location.origin + "/").href),
     "url": location.origin + "/pajaritos.html",
