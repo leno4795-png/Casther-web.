@@ -31,7 +31,11 @@ const PAJARITOS = [
   {id: "v2-escama-azul", nombre: "V2 Escama azul", precio: 9.90, color: "Azul", coleccion: "clasicos",
    efectos: [], tallas: [], stock: true, etiqueta: "", ventas: 1,
    txt: "Pajarito para calamar y sepia con escamas pintadas a mano y plumas amarillas. Listo para lanzar.",
-   fotos: ["img/azul-4.jpg", "img/azul-5.jpg", "img/azul-1.jpg", "img/azul-2.jpg", "img/azul-3.jpg"]}
+   fotos: ["img/azul-4.jpg", "img/azul-5.jpg", "img/azul-1.jpg", "img/azul-2.jpg", "img/azul-3.jpg"]},
+  {id: "v2-celeste", nombre: "V2 Celeste", precio: 9.90, color: "Azul", coleccion: "clasicos",
+   efectos: [], tallas: [], stock: true, etiqueta: "Novedad", ventas: 0,
+   txt: "Pajarito para calamar y sepia en azul celeste brillante con vientre blanco, pintado y montado a mano. Listo para lanzar.",
+   fotos: ["img/celeste-1.jpg", "img/celeste-2.jpg", "img/celeste-3.jpg", "img/celeste-4.jpg", "img/celeste-5.jpg"]}
 ];
 
 // ===================================================================
